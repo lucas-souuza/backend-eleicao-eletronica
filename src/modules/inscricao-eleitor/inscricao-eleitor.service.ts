@@ -84,4 +84,24 @@ export class InscricaoEleitorService {
       throw erro;
     }
   }
+
+  /** Remove a inscrição de um eleitor. Só é permitido com a eleição AGENDADA. */
+  async excluir(id: string): Promise<void> {
+    const inscricao = await this.inscricaoRepository.findOne({
+      where: { id },
+      relations: { eleicao: { situacao: true } },
+    });
+
+    if (!inscricao) {
+      throw new NotFoundException('Inscrição não encontrada.');
+    }
+
+    if (inscricao.eleicao.situacao.nome !== 'AGENDADA') {
+      throw new ConflictException(
+        'Só é possível excluir inscrições de eleições agendadas.',
+      );
+    }
+
+    await this.inscricaoRepository.delete(inscricao.id);
+  }
 }

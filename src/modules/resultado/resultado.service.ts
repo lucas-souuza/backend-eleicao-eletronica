@@ -14,7 +14,7 @@ import { InscricaoEleitor } from '../inscricao-eleitor/entities/inscricao-eleito
 import { Candidato } from '../candidato/entities/candidato.entity';
 import { Candidatura } from '../candidatura/entities/candidatura.entity';
 
-type PerfilUsuario = 'ELEITOR' | 'CANDIDATO';
+type PerfilUsuario = 'CHEFE_SECAO' | 'ELEITOR' | 'CANDIDATO';
 
 @Injectable()
 export class ResultadoService {
@@ -85,7 +85,8 @@ export class ResultadoService {
       }
 
       cargoIdDoCandidato = candidatura.cargo.id;
-    } else {
+    } else if (perfil !== 'CHEFE_SECAO') {
+      // O chefe de seção acompanha todos os cargos, sem restrição de inscrição.
       throw new ForbiddenException('Perfil sem acesso aos resultados.');
     }
 
@@ -100,7 +101,7 @@ export class ResultadoService {
     const resultados = await this.dataSource.query(
       `
         SELECT
-          cargo.id AS "cargoId",
+          cargo.id::text AS "cargoId",
           cargo.nome AS "cargoNome",
           candidato.id AS "candidatoId",
           candidato.nome AS "candidatoNome",

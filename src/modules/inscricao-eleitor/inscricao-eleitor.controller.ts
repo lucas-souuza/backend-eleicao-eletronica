@@ -1,7 +1,22 @@
 // src/inscricao-eleitor/inscricao-eleitor.controller.ts
 
-import { Body, Controller, HttpStatus, Post, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { InscricaoEleitorService } from './inscricao-eleitor.service';
 import { InscreverEleitorDto } from './dto/inscrever-eleitor.dto';
@@ -9,7 +24,8 @@ import { InscricaoRespostaDto } from './dto/inscricao-resposta.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PerfisGuard } from '../auth/guards/perfis.guard';
 import { Perfis } from '../auth/decorators/perfis.decorator';
-import { TAGS } from '../../common/swagger/swagger.constantes';
+import { ParseBigIntPipe } from '../../common/pipes/parse-bigint.pipe';
+import { PADRAO_ID, TAGS } from '../../common/swagger/swagger.constantes';
 import {
   ApiAutenticado,
   ApiErroValidacao,
@@ -54,5 +70,38 @@ export class InscricaoEleitorController {
   )
   inscrever(@Body() dto: InscreverEleitorDto) {
     return this.inscricaoEleitorService.inscrever(dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Excluir inscrição de eleitor',
+    description:
+      'Perfil permitido: **CHEFE_SECAO**. Só é possível enquanto a eleição está **AGENDADA**. Depois disso o eleitor pode ser inscrito novamente.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID da inscrição.',
+    schema: { type: 'string', pattern: PADRAO_ID },
+    example: '1',
+  })
+  @ApiNoContentResponse({ description: 'Inscrição excluída.' })
+  @ApiRespostaErro(
+    HttpStatus.BAD_REQUEST,
+    'ID inválido (deve ser um inteiro positivo).',
+    'Identificador inválido.',
+  )
+  @ApiRespostaErro(
+    HttpStatus.NOT_FOUND,
+    'Inscrição não existe.',
+    'Inscrição não encontrada.',
+  )
+  @ApiRespostaErro(
+    HttpStatus.CONFLICT,
+    'A eleição não está AGENDADA.',
+    'Só é possível excluir inscrições de eleições agendadas.',
+  )
+  excluir(@Param('id', ParseBigIntPipe) id: string) {
+    return this.inscricaoEleitorService.excluir(id);
   }
 }

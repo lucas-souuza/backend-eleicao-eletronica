@@ -10,7 +10,12 @@ describe('InscricaoEleitorService', () => {
   const dto = { eleitorId: '3', eleicaoId: '1' };
 
   let service: InscricaoEleitorService;
-  let inscricaoRepo: { create: jest.Mock; save: jest.Mock };
+  let inscricaoRepo: {
+    create: jest.Mock;
+    save: jest.Mock;
+    findOne: jest.Mock;
+    delete: jest.Mock;
+  };
   let eleitorRepo: { findOneBy: jest.Mock };
   let eleicaoRepo: { findOne: jest.Mock };
 
@@ -24,6 +29,8 @@ describe('InscricaoEleitorService', () => {
 
   beforeEach(() => {
     inscricaoRepo = {
+      findOne: jest.fn(),
+      delete: jest.fn().mockResolvedValue({ affected: 1 }),
       create: jest.fn((dados: unknown) => dados),
       save: jest.fn((dados: object) =>
         Promise.resolve({
@@ -115,5 +122,42 @@ describe('InscricaoEleitorService', () => {
     inscricaoRepo.save.mockRejectedValue(erro);
 
     await expect(service.inscrever(dto)).rejects.toBe(erro);
+  });
+
+  describe('excluir', () => {
+    const inscricaoDaEleicao = (situacao: string) => ({
+      id: '50',
+      eleicao: { id: '1', situacao: { nome: situacao } },
+    });
+
+    it('exclui a inscrição de uma eleição agendada', async () => {
+      inscricaoRepo.findOne.mockResolvedValue(inscricaoDaEleicao('AGENDADA'));
+
+      await expect(service.excluir('50')).resolves.toBeUndefined();
+      expect(inscricaoRepo.delete).toHaveBeenCalledWith('50');
+    });
+
+    it.each(['ABERTA', 'ENCERRADA'])(
+      'lança Conflict quando a eleição está %s',
+      async (situacao) => {
+        inscricaoRepo.findOne.mockResolvedValue(inscricaoDaEleicao(situacao));
+
+        await expect(service.excluir('50')).rejects.toThrow(
+          new ConflictException(
+            'Só é possível excluir inscrições de eleições agendadas.',
+          ),
+        );
+        expect(inscricaoRepo.delete).not.toHaveBeenCalled();
+      },
+    );
+
+    it('lança NotFound quando a inscrição não existe', async () => {
+      inscricaoRepo.findOne.mockResolvedValue(null);
+
+      await expect(service.excluir('999')).rejects.toThrow(
+        new NotFoundException('Inscrição não encontrada.'),
+      );
+      expect(inscricaoRepo.delete).not.toHaveBeenCalled();
+    });
   });
 });

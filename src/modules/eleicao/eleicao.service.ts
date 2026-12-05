@@ -8,11 +8,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, QueryFailedError, Repository } from 'typeorm';
 
 import { Eleicao } from './entities/eleicao.entity';
 import { SituacaoEleicao } from '../situacao-eleicao/entities/situacao-eleicao.entity';
+import { InscricaoEleitor } from '../inscricao-eleitor/entities/inscricao-eleitor.entity';
+import { Candidatura } from '../candidatura/entities/candidatura.entity';
 import { CriarEleicaoDto } from './dto/criar-eleicao.dto';
+import { AtualizarEleicaoDto } from './dto/atualizar-eleicao.dto';
 
 @Injectable()
 export class EleicaoService {
@@ -22,17 +25,12 @@ export class EleicaoService {
 
     @InjectRepository(SituacaoEleicao)
     private readonly situacaoRepository: Repository<SituacaoEleicao>,
+
+    private readonly dataSource: DataSource,
   ) {}
 
   async criar(dto: CriarEleicaoDto) {
-    if (
-      this.converterHorario(dto.horarioAbertura) >=
-      this.converterHorario(dto.horarioEncerramento)
-    ) {
-      throw new BadRequestException(
-        'O horário de abertura deve ser anterior ao de encerramento.',
-      );
-    }
+    this.validarHorarios(dto.horarioAbertura, dto.horarioEncerramento);
 
     const situacaoAgendada = await this.buscarSituacao('AGENDADA');
 
@@ -46,6 +44,112 @@ export class EleicaoService {
 
     const salva = await this.eleicaoRepository.save(eleicao);
     return this.formatarResposta(salva);
+  }
+
+  /**
+   * Lista as eleições visíveis para o usuário:
+   * - CHEFE_SECAO: todas;
+   * - ELEITOR: apenas a(s) eleição(ões) em que está inscrito;
+   * - CANDIDATO: apenas as eleições em que tem candidatura.
+   */
+  async listar(usuarioId: string, perfil: string) {
+    let eleicoes: Eleicao[];
+
+    if (perfil === 'CHEFE_SECAO') {
+      eleicoes = await this.eleicaoRepository.find({
+        relations: { situacao: true },
+      });
+    } else if (perfil === 'ELEITOR') {
+      const inscricoes = await this.dataSource
+        .getRepository(InscricaoEleitor)
+        .find({
+          where: { eleitor: { usuario: { id: usuarioId } } },
+          relations: { eleicao: { situacao: true } },
+        });
+      eleicoes = inscricoes.map((inscricao) => inscricao.eleicao);
+    } else if (perfil === 'CANDIDATO') {
+      const candidaturas = await this.dataSource
+        .getRepository(Candidatura)
+        .find({
+          where: { candidato: { usuario: { id: usuarioId } } },
+          relations: { eleicao: { situacao: true } },
+        });
+      eleicoes = candidaturas.map((candidatura) => candidatura.eleicao);
+    } else {
+      eleicoes = [];
+    }
+
+    return eleicoes
+      .sort(
+        (a, b) =>
+          b.dataEleicao.localeCompare(a.dataEleicao) ||
+          b.turno - a.turno ||
+          Number(b.id) - Number(a.id),
+      )
+      .map((eleicao) => this.formatarResposta(eleicao));
+  }
+
+  async atualizar(id: string, dto: AtualizarEleicaoDto) {
+    const eleicao = await this.buscarEleicao(id);
+
+    if (eleicao.situacao.nome !== 'AGENDADA') {
+      throw new ConflictException(
+        'Só é possível alterar uma eleição agendada.',
+      );
+    }
+
+    const alteracoes = Object.entries(dto).filter(
+      ([, valor]) => valor !== undefined,
+    );
+
+    if (alteracoes.length === 0) {
+      throw new BadRequestException('Informe ao menos um campo para alterar.');
+    }
+
+    const horarioAbertura = dto.horarioAbertura ?? eleicao.horarioAbertura;
+    const horarioEncerramento =
+      dto.horarioEncerramento ?? eleicao.horarioEncerramento;
+
+    this.validarHorarios(horarioAbertura, horarioEncerramento);
+
+    eleicao.dataEleicao = dto.dataEleicao ?? eleicao.dataEleicao;
+    eleicao.turno = dto.turno ?? eleicao.turno;
+    eleicao.horarioAbertura = horarioAbertura;
+    eleicao.horarioEncerramento = horarioEncerramento;
+
+    await this.eleicaoRepository.save(eleicao);
+
+    // Relê do banco para devolver os horários normalizados (HH:mm:ss), como no GET.
+    return this.formatarResposta(await this.buscarEleicao(eleicao.id));
+  }
+
+  async excluir(id: string): Promise<void> {
+    const eleicao = await this.buscarEleicao(id);
+
+    if (eleicao.situacao.nome !== 'AGENDADA') {
+      throw new ConflictException(
+        'Só é possível excluir uma eleição agendada.',
+      );
+    }
+
+    try {
+      await this.eleicaoRepository.delete(eleicao.id);
+    } catch (erro) {
+      // Violação de chave estrangeira (há inscrições ou candidaturas):
+      // 23001 = RESTRICT (usado nas FKs do projeto) e 23503 = NO ACTION.
+      if (
+        erro instanceof QueryFailedError &&
+        ['23001', '23503'].includes(
+          (erro.driverError as { code?: string }).code ?? '',
+        )
+      ) {
+        throw new ConflictException(
+          'A eleição possui inscrições ou candidaturas. Remova-as antes de excluir.',
+        );
+      }
+
+      throw erro;
+    }
   }
 
   async abrir(id: string) {
@@ -72,6 +176,16 @@ export class EleicaoService {
 
     const salva = await this.eleicaoRepository.save(eleicao);
     return this.formatarResposta(salva);
+  }
+
+  private validarHorarios(abertura: string, encerramento: string): void {
+    if (
+      this.converterHorario(abertura) >= this.converterHorario(encerramento)
+    ) {
+      throw new BadRequestException(
+        'O horário de abertura deve ser anterior ao de encerramento.',
+      );
+    }
   }
 
   private async buscarEleicao(id: string): Promise<Eleicao> {

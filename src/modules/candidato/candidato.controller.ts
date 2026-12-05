@@ -1,7 +1,19 @@
 // src/candidato/candidato.controller.ts
 
-import { Body, Controller, HttpStatus, Post, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { CandidatoService } from './candidato.service';
 import { CadastrarCandidatoDto } from './dto/cadastrar-candidato.dto';
@@ -25,6 +37,20 @@ import {
 @Perfis('CHEFE_SECAO')
 export class CandidatoController {
   constructor(private readonly candidatoService: CandidatoService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Listar candidatos',
+    description:
+      'Perfil permitido: **CHEFE_SECAO**. Lista ordenada pelo nome. Não devolve CPF, telefone nem senha. Use o **id** para cadastrar a candidatura.',
+  })
+  @ApiOkResponse({
+    description: 'Candidatos cadastrados.',
+    type: [CandidatoRespostaDto],
+  })
+  listar() {
+    return this.candidatoService.listar();
+  }
 
   @Post()
   @ApiOperation({

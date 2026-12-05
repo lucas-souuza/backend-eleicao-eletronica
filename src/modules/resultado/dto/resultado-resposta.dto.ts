@@ -6,8 +6,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { SITUACOES_ELEICAO } from '../../../common/swagger/swagger.constantes';
 
 export class ResultadoCandidaturaDto {
-  @ApiProperty({ description: 'ID do cargo.', example: 4 })
-  cargoId!: number;
+  @ApiProperty({ description: 'ID do cargo.', example: '4' })
+  cargoId!: string;
 
   @ApiProperty({ description: 'Nome do cargo.', example: 'Governador' })
   cargoNome!: string;

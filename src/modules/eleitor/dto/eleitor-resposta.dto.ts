@@ -5,6 +5,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class EleitorRespostaDto {
+  @ApiProperty({
+    description: 'ID do eleitor. Usado na inscrição em uma eleição.',
+    example: '1',
+  })
+  id!: string;
+
   @ApiProperty({ description: 'Nome do eleitor.', example: 'João Souza' })
   nome!: string;
 

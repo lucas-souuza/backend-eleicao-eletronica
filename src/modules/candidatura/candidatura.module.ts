@@ -10,6 +10,7 @@ import { Cargo } from '../cargo/entities/cargo.entity';
 import { Partido } from '../partido/entities/partido.entity';
 import { AuthModule } from '../auth/auth.module';
 import { CandidaturaController } from './candidatura.controller';
+import { CedulaController } from './cedula.controller';
 import { CandidaturaService } from './candidatura.service';
 
 @Module({
@@ -17,7 +18,7 @@ import { CandidaturaService } from './candidatura.service';
     TypeOrmModule.forFeature([Candidatura, Candidato, Eleicao, Cargo, Partido]),
     AuthModule,
   ],
-  controllers: [CandidaturaController],
+  controllers: [CandidaturaController, CedulaController],
   providers: [CandidaturaService],
 })
 export class CandidaturaModule {}

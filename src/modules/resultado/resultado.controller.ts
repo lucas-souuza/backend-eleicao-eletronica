@@ -32,7 +32,7 @@ import {
 type RequisicaoAutenticada = Request & {
   user: {
     sub: string;
-    perfil: 'ELEITOR' | 'CANDIDATO';
+    perfil: 'CHEFE_SECAO' | 'ELEITOR' | 'CANDIDATO';
   };
 };
 
@@ -40,7 +40,7 @@ type RequisicaoAutenticada = Request & {
 @ApiAutenticado()
 @Controller('eleicoes')
 @UseGuards(JwtAuthGuard, PerfisGuard)
-@Perfis('ELEITOR', 'CANDIDATO')
+@Perfis('CHEFE_SECAO', 'ELEITOR', 'CANDIDATO')
 export class ResultadoController {
   constructor(private readonly resultadoService: ResultadoService) {}
 
@@ -48,9 +48,10 @@ export class ResultadoController {
   @ApiOperation({
     summary: 'Consultar resultados da eleição',
     description:
-      'Perfis permitidos: **ELEITOR** e **CANDIDATO**.\n\n' +
+      'Perfis permitidos: **CHEFE_SECAO**, **ELEITOR** e **CANDIDATO**.\n\n' +
       '- Com a eleição **ABERTA**, mostra a apuração parcial (acompanhamento da votação).\n' +
       '- Com a eleição **ENCERRADA**, mostra o resultado final.\n' +
+      '- O **CHEFE_SECAO** acompanha todos os cargos de qualquer eleição.\n' +
       '- O **ELEITOR** precisa estar inscrito na eleição e vê todos os cargos.\n' +
       '- O **CANDIDATO** precisa concorrer na eleição e vê apenas o próprio cargo.\n\n' +
       'Não há dados de quem votou em quem (sigilo do voto).',
@@ -71,7 +72,7 @@ export class ResultadoController {
     'Identificador inválido.',
   )
   @ApiPerfisPermitidos(
-    ['ELEITOR', 'CANDIDATO'],
+    ['CHEFE_SECAO', 'ELEITOR', 'CANDIDATO'],
     'Eleitor não está inscrito nesta eleição.',
     'Candidato não concorre nesta eleição.',
   )

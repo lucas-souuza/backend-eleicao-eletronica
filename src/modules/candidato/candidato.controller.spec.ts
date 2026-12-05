@@ -23,3 +23,15 @@ describe('CandidatoController', () => {
     expect(controller).toBeDefined();
   });
 });
+
+describe('CandidatoController (listar)', () => {
+  it('devolve a lista do service', async () => {
+    const candidatos = [{ id: '2', nome: 'Maria' }];
+    const service = { listar: jest.fn().mockResolvedValue(candidatos) };
+    const controller = new CandidatoController(
+      service as unknown as CandidatoService,
+    );
+
+    await expect(controller.listar()).resolves.toBe(candidatos);
+  });
+});

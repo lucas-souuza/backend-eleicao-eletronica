@@ -20,15 +20,20 @@ describe('CandidatoService', () => {
   };
 
   let service: CandidatoService;
-  let candidatoRepo: { create: jest.Mock; save: jest.Mock };
+  let candidatoRepo: { create: jest.Mock; save: jest.Mock; find: jest.Mock };
   let usuarioRepo: { create: jest.Mock; save: jest.Mock };
   let perfilRepo: { findOneBy: jest.Mock };
 
   beforeEach(() => {
     candidatoRepo = {
+      find: jest.fn(),
       create: jest.fn((dados: unknown) => dados),
       save: jest.fn((dados: object) =>
-        Promise.resolve({ ...dados, id: '2', criadoEm: new Date('2026-01-01') }),
+        Promise.resolve({
+          ...dados,
+          id: '2',
+          criadoEm: new Date('2026-01-01'),
+        }),
       ),
     };
     usuarioRepo = {
@@ -48,6 +53,7 @@ describe('CandidatoService', () => {
       getRepository: jest.fn((entidade: unknown) => repositorios.get(entidade)),
     };
     const dataSource = {
+      getRepository: jest.fn((entidade: unknown) => repositorios.get(entidade)),
       transaction: jest.fn((cb: (m: typeof manager) => unknown) => cb(manager)),
     };
 
@@ -116,5 +122,41 @@ describe('CandidatoService', () => {
     usuarioRepo.save.mockRejectedValue(erro);
 
     await expect(service.cadastrar(dto)).rejects.toBe(erro);
+  });
+
+  describe('listar', () => {
+    it('lista os candidatos ordenados por nome, sem CPF, telefone ou senha', async () => {
+      candidatoRepo.find.mockResolvedValue([
+        {
+          id: '2',
+          nome: 'Maria Oliveira',
+          cpf: '12345678901',
+          telefone: '21999998888',
+          usuario: { email: 'maria@eleicao.com', senha: 'hash-secreto' },
+          criadoEm: new Date('2026-01-01'),
+        },
+      ]);
+
+      const resultado = await service.listar();
+
+      expect(candidatoRepo.find).toHaveBeenCalledWith({
+        relations: { usuario: true },
+        order: { nome: 'ASC' },
+      });
+      expect(resultado).toEqual([
+        {
+          id: '2',
+          nome: 'Maria Oliveira',
+          email: 'maria@eleicao.com',
+          criadoEm: new Date('2026-01-01'),
+        },
+      ]);
+    });
+
+    it('devolve lista vazia quando não há candidatos', async () => {
+      candidatoRepo.find.mockResolvedValue([]);
+
+      await expect(service.listar()).resolves.toEqual([]);
+    });
   });
 });

@@ -8,7 +8,7 @@ import { PERFIS_USUARIO } from '../../../common/swagger/swagger.constantes';
 export class LoginRespostaDto {
   @ApiProperty({
     description:
-      'Token JWT. Envie no cabeçalho Authorization: Bearer <token>. Expira em 15 minutos.',
+      'Token JWT. Envie no cabeçalho Authorization: Bearer <token>. A validade é configurada em JWT_EXPIRES_IN (padrão: 60 minutos).',
     example:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicGVyZmlsIjoiQ0hFRkVfU0VDQU8ifQ.assinatura',
   })
@@ -16,6 +16,19 @@ export class LoginRespostaDto {
 
   @ApiProperty({ description: 'Tipo do token.', example: 'Bearer' })
   token_type!: string;
+
+  @ApiProperty({
+    description: 'Perfil do usuário que acabou de entrar.',
+    enum: PERFIS_USUARIO,
+    example: 'CHEFE_SECAO',
+  })
+  perfil!: string;
+
+  @ApiProperty({
+    description: 'Validade do token, em segundos.',
+    example: 3600,
+  })
+  expires_in!: number;
 }
 
 export class UsuarioAtualRespostaDto {
@@ -31,4 +44,19 @@ export class UsuarioAtualRespostaDto {
     example: 'CHEFE_SECAO',
   })
   perfil!: string;
+
+  @ApiProperty({
+    description: 'E-mail de login do usuário autenticado.',
+    example: 'maria.oliveira@eleicao.com',
+  })
+  email!: string;
+
+  @ApiProperty({
+    description:
+      'Nome do eleitor ou do candidato. É null para o chefe de seção.',
+    example: 'Maria Oliveira',
+    nullable: true,
+    type: String,
+  })
+  nome!: string | null;
 }

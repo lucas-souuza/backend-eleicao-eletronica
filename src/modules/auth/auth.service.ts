@@ -40,6 +40,34 @@ export class AuthService {
     return {
       access_token: accessToken,
       token_type: 'Bearer',
+      perfil: usuario.perfil.nome,
+      expires_in: this.calcularValidadeEmSegundos(accessToken),
     };
+  }
+
+  /** Dados do usuário autenticado, incluindo o nome (eleitor ou candidato). */
+  async usuarioAtual(usuarioId: string, perfil: string) {
+    const usuario = await this.usuarioRepository.findOne({
+      where: { id: usuarioId },
+      relations: { eleitor: true, candidato: true },
+    });
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário não encontrado.');
+    }
+
+    return {
+      usuarioId: usuario.id,
+      perfil,
+      email: usuario.email,
+      // O chefe de seção não tem cadastro de eleitor/candidato.
+      nome: usuario.eleitor?.nome ?? usuario.candidato?.nome ?? null,
+    };
+  }
+
+  private calcularValidadeEmSegundos(token: string): number {
+    const dados = this.jwtService.decode<{ exp?: number; iat?: number }>(token);
+
+    return dados?.exp && dados?.iat ? dados.exp - dados.iat : 0;
   }
 }

@@ -224,7 +224,8 @@ describe('VotoController (e2e)', () => {
 
     const voto = {
       eleicaoId: fixture.eleicao.id,
-      cargoId: fixture.cargo.id,
+      // O DTO exige IDs como texto; o banco devolve o ID do cargo (smallint) como número.
+      cargoId: String(fixture.cargo.id),
       candidaturaId: fixture.candidatura.id,
     };
 

@@ -15,6 +15,7 @@ export const TAGS = {
   autenticacao: 'Autenticação',
   partidos: 'Partidos',
   eleicoes: 'Eleições',
+  cargos: 'Cargos',
   candidatos: 'Candidatos',
   candidaturas: 'Candidaturas',
   eleitores: 'Eleitores',

@@ -243,10 +243,15 @@ async function criarCenarioVotacao(): Promise<void> {
     await criarCandidaturaSeAusente(candidato2, '90002');
 
     console.log('Cenário de votação preparado.');
-    console.log('Eleitor: demo.eleitor@example.test');
+    console.log('Eleitor:    demo.eleitor@example.test');
+    console.log(
+      'Candidatos: demo.candidato1@example.test, demo.candidato2@example.test',
+    );
     console.log('Senha: valor configurado em SEED_VOTACAO_PASSWORD');
-    console.log(`Eleição: ${eleicao.dataEleicao}, turno ${eleicao.turno}`);
-    console.log(`Cargo: ${cargo.nome}`);
+    console.log(
+      `Eleição: id ${eleicao.id}, ${eleicao.dataEleicao}, turno ${eleicao.turno}`,
+    );
+    console.log(`Cargo: id ${cargo.id}, ${cargo.nome}`);
     console.log('Nenhum voto foi inserido.');
   });
 }

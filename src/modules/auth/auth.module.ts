@@ -21,7 +21,11 @@ import { JwtStrategy } from './jwt.strategy';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '15m' },
+        signOptions: {
+          // Validade do token configurável (ex.: 15m, 60m, 8h). Padrão: 60 minutos.
+          expiresIn: (configService.get<string>('JWT_EXPIRES_IN') ??
+            '60m') as `${number}m`,
+        },
       }),
     }),
   ],

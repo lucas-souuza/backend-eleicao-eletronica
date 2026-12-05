@@ -16,7 +16,7 @@ API REST do **Sistema de Simulação de Eleição Eletrônica**.
 2. Copie o \`access_token\` da resposta.
 3. Clique em **Authorize** (cadeado no topo da página) e cole o token.
 
-O token expira em **15 minutos**. Depois disso, faça login de novo.
+O token expira após o tempo configurado em \`JWT_EXPIRES_IN\` (padrão: **60 minutos**; a resposta do login traz \`expires_in\`, em segundos). Depois disso, faça login de novo.
 
 ### Perfis
 | Perfil | O que pode fazer |
@@ -26,8 +26,8 @@ O token expira em **15 minutos**. Depois disso, faça login de novo.
 | \`CANDIDATO\` | Acompanha os resultados apenas do cargo em que concorre. |
 
 ### Fluxo sugerido para a demonstração
-1. **Chefe da Seção**: cadastrar partido → criar eleição → cadastrar candidato → cadastrar candidatura → cadastrar eleitor → inscrever eleitor → abrir eleição.
-2. **Eleitor**: login → registrar voto → consultar resultados.
+1. **Chefe da Seção**: cadastrar partido → criar eleição → cadastrar candidato → cadastrar candidatura → cadastrar eleitor → inscrever eleitor → abrir eleição. As listagens (\`GET /cargos\`, \`/candidatos\`, \`/eleitores\`, \`/eleicoes\`) fornecem os IDs usados nos cadastros.
+2. **Eleitor**: login → \`GET /eleicoes\` → \`GET /eleicoes/{id}/candidaturas\` (cédula) → registrar voto → consultar resultados.
 3. **Candidato**: login → consultar resultados (só do seu cargo).
 4. **Chefe da Seção**: encerrar eleição → resultado final.
 
@@ -52,10 +52,14 @@ export function configurarSwagger(app: INestApplication): void {
     )
     .addTag(TAGS.status, 'Verificação de que a API está no ar.')
     .addTag(TAGS.autenticacao, 'Login e dados do usuário autenticado.')
-    .addTag(TAGS.partidos, 'Cadastro e consulta de partidos.')
+    .addTag(
+      TAGS.partidos,
+      'Cadastro, alteração, exclusão e consulta de partidos.',
+    )
+    .addTag(TAGS.cargos, 'Consulta dos cargos disponíveis para candidatura.')
     .addTag(
       TAGS.eleicoes,
-      'Cadastro da eleição e controle da votação (AGENDADA → ABERTA → ENCERRADA).',
+      'Cadastro, listagem, alteração e exclusão da eleição e controle da votação (AGENDADA → ABERTA → ENCERRADA).',
     )
     .addTag(TAGS.candidatos, 'Cadastro de candidatos (pessoa + usuário).')
     .addTag(
@@ -64,7 +68,7 @@ export function configurarSwagger(app: INestApplication): void {
     )
     .addTag(TAGS.eleitores, 'Cadastro de eleitores (pessoa + usuário).')
     .addTag(TAGS.inscricoes, 'Inscrição de um eleitor em uma eleição.')
-    .addTag(TAGS.votacao, 'Registro de votos pelo eleitor.')
+    .addTag(TAGS.votacao, 'Cédula de votação e registro de votos pelo eleitor.')
     .addTag(
       TAGS.resultados,
       'Acompanhamento da votação e resultado final por cargo.',

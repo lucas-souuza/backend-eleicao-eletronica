@@ -44,7 +44,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Fazer login',
     description:
-      'Rota pública. Valida e-mail e senha e devolve um token JWT com o ID e o perfil do usuário (CHEFE_SECAO, ELEITOR ou CANDIDATO).',
+      'Rota pública. Valida e-mail e senha e devolve um token JWT com o ID e o perfil do usuário (CHEFE_SECAO, ELEITOR ou CANDIDATO), o perfil e a validade do token em segundos.',
   })
   @ApiOkResponse({
     description: 'Login realizado. Use o access_token no botão Authorize.',
@@ -68,7 +68,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Consultar o usuário autenticado',
     description:
-      'Devolve o ID e o perfil contidos no token. Útil para conferir com qual perfil você está logado.',
+      'Devolve o ID, o perfil, o e-mail e o nome do usuário do token (o nome vem do cadastro de eleitor ou candidato; para o chefe de seção é null).',
   })
   @ApiAutenticado()
   @ApiOkResponse({
@@ -76,9 +76,9 @@ export class AuthController {
     type: UsuarioAtualRespostaDto,
   })
   usuarioAtual(@Req() requisicao: RequisicaoAutenticada) {
-    return {
-      usuarioId: requisicao.user.sub,
-      perfil: requisicao.user.perfil,
-    };
+    return this.autenticacaoService.usuarioAtual(
+      requisicao.user.sub,
+      requisicao.user.perfil,
+    );
   }
 }

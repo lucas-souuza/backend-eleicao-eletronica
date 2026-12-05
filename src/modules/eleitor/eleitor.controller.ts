@@ -1,7 +1,19 @@
 // src/eleitor/eleitor.controller.ts
 
-import { Body, Controller, HttpStatus, Post, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { EleitorService } from './eleitor.service';
 import { CadastrarEleitorDto } from './dto/cadastrar-eleitor.dto';
@@ -23,6 +35,22 @@ import {
 @UseGuards(JwtAuthGuard, PerfisGuard)
 export class EleitorController {
   constructor(private readonly eleitorService: EleitorService) {}
+
+  @Get()
+  @Perfis('CHEFE_SECAO')
+  @ApiOperation({
+    summary: 'Listar eleitores',
+    description:
+      'Perfil permitido: **CHEFE_SECAO**. Lista ordenada pelo nome. Não devolve CPF, título, telefone nem senha. Use o **id** para inscrever o eleitor em uma eleição.',
+  })
+  @ApiOkResponse({
+    description: 'Eleitores cadastrados.',
+    type: [EleitorRespostaDto],
+  })
+  @ApiPerfisPermitidos(['CHEFE_SECAO'])
+  listar() {
+    return this.eleitorService.listar();
+  }
 
   @Post()
   @Perfis('CHEFE_SECAO')

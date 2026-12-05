@@ -4,7 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { Perfil } from '../src/modules/perfil/entities/perfil.entity';
 import { Usuario } from '../src/modules/usuario/entities/usuario.entity';
@@ -42,9 +42,10 @@ describe('AuthController (e2e)', () => {
     const usuarioRepository = moduleFixture.get<Repository<Usuario>>(
       getRepositoryToken(Usuario),
     );
-    const perfilRepository = moduleFixture.get<Repository<Perfil>>(
-      getRepositoryToken(Perfil),
-    );
+    // O módulo de teste só registra o repositório de Usuario; Perfil vem do DataSource.
+    const perfilRepository = moduleFixture
+      .get(DataSource)
+      .getRepository(Perfil);
 
     await usuarioRepository.delete({ email: TEST_EMAIL });
 
@@ -93,7 +94,10 @@ describe('AuthController (e2e)', () => {
     expect(respostaLogin.body).toEqual({
       access_token: expect.any(String),
       token_type: 'Bearer',
+      perfil: TEST_PROFILE,
+      expires_in: expect.any(Number),
     });
+    expect(respostaLogin.body.expires_in).toBeGreaterThan(0);
 
     await request(getHttpServer())
       .get('/v1/api/auth/me')
@@ -102,6 +106,9 @@ describe('AuthController (e2e)', () => {
       .expect({
         usuarioId: usuarioId,
         perfil: TEST_PROFILE,
+        email: TEST_EMAIL,
+        // O usuário do teste não tem cadastro de eleitor/candidato.
+        nome: null,
       });
   });
 

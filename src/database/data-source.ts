@@ -7,7 +7,8 @@ const dataSource = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
 
-  ssl: true,
+  // SSL ligado por padrão (Neon, Render etc.). Use DATABASE_SSL=false para um Postgres local sem SSL.
+  ssl: process.env.DATABASE_SSL !== 'false',
 
   entities: [__dirname + '/../modules/**/*.entity{.ts,.js}'],
 

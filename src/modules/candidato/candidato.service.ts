@@ -15,6 +15,21 @@ import { CadastrarCandidatoDto } from './dto/cadastrar-candidato.dto';
 export class CandidatoService {
   constructor(private readonly dataSource: DataSource) {}
 
+  /** Lista os candidatos (sem CPF, telefone ou senha), por ordem alfabética. */
+  async listar() {
+    const candidatos = await this.dataSource.getRepository(Candidato).find({
+      relations: { usuario: true },
+      order: { nome: 'ASC' },
+    });
+
+    return candidatos.map((candidato) => ({
+      id: candidato.id,
+      nome: candidato.nome,
+      email: candidato.usuario?.email ?? '',
+      criadoEm: candidato.criadoEm,
+    }));
+  }
+
   async cadastrar(dto: CadastrarCandidatoDto) {
     try {
       return await this.dataSource.transaction(async (manager) => {

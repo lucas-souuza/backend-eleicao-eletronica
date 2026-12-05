@@ -25,3 +25,16 @@ describe('InscricaoEleitorController', () => {
     expect(controller).toBeDefined();
   });
 });
+
+describe('InscricaoEleitorController (excluir)', () => {
+  it('repassa o id ao service', async () => {
+    const service = { excluir: jest.fn().mockResolvedValue(undefined) };
+    const controller = new InscricaoEleitorController(
+      service as unknown as InscricaoEleitorService,
+    );
+
+    await controller.excluir('50');
+
+    expect(service.excluir).toHaveBeenCalledWith('50');
+  });
+});

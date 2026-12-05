@@ -9,7 +9,7 @@ import { Usuario } from '../usuario/entities/usuario.entity';
 describe('AuthService', () => {
   let service: AuthService;
   let usuarioRepo: { findOne: jest.Mock };
-  let jwtService: { signAsync: jest.Mock };
+  let jwtService: { signAsync: jest.Mock; decode: jest.Mock };
   let hashDaSenha: string;
 
   const senhaCorreta = 'Senha@123';
@@ -21,7 +21,10 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     usuarioRepo = { findOne: jest.fn() };
-    jwtService = { signAsync: jest.fn().mockResolvedValue('token.jwt.falso') };
+    jwtService = {
+      signAsync: jest.fn().mockResolvedValue('token.jwt.falso'),
+      decode: jest.fn().mockReturnValue({ iat: 1000, exp: 4600 }),
+    };
 
     service = new AuthService(
       usuarioRepo as unknown as Repository<Usuario>,
@@ -47,7 +50,34 @@ describe('AuthService', () => {
     expect(resultado).toEqual({
       access_token: 'token.jwt.falso',
       token_type: 'Bearer',
+      perfil: 'CHEFE_SECAO',
+      expires_in: 3600,
     });
+  });
+
+  it('informa a validade do token em segundos (exp - iat)', async () => {
+    usuarioRepo.findOne.mockResolvedValue(usuarioCadastrado());
+    jwtService.decode.mockReturnValue({ iat: 500, exp: 1400 });
+
+    const resultado = await service.login({
+      email: 'chefe@eleicao.com',
+      senha: senhaCorreta,
+    });
+
+    expect(jwtService.decode).toHaveBeenCalledWith('token.jwt.falso');
+    expect(resultado.expires_in).toBe(900);
+  });
+
+  it('devolve expires_in 0 quando o token não pôde ser decodificado', async () => {
+    usuarioRepo.findOne.mockResolvedValue(usuarioCadastrado());
+    jwtService.decode.mockReturnValue(null);
+
+    const resultado = await service.login({
+      email: 'chefe@eleicao.com',
+      senha: senhaCorreta,
+    });
+
+    expect(resultado.expires_in).toBe(0);
   });
 
   it('busca o usuário pelo e-mail carregando o perfil', async () => {
@@ -102,5 +132,68 @@ describe('AuthService', () => {
       .catch((e: UnauthorizedException) => e.message);
 
     expect(semUsuario).toBe(senhaErrada);
+  });
+
+  describe('usuarioAtual', () => {
+    it('devolve o nome do eleitor', async () => {
+      usuarioRepo.findOne.mockResolvedValue({
+        id: '7',
+        email: 'joao@eleicao.com',
+        eleitor: { nome: 'João Souza' },
+        candidato: null,
+      });
+
+      const resultado = await service.usuarioAtual('7', 'ELEITOR');
+
+      expect(usuarioRepo.findOne).toHaveBeenCalledWith({
+        where: { id: '7' },
+        relations: { eleitor: true, candidato: true },
+      });
+      expect(resultado).toEqual({
+        usuarioId: '7',
+        perfil: 'ELEITOR',
+        email: 'joao@eleicao.com',
+        nome: 'João Souza',
+      });
+    });
+
+    it('devolve o nome do candidato', async () => {
+      usuarioRepo.findOne.mockResolvedValue({
+        id: '8',
+        email: 'maria@eleicao.com',
+        eleitor: null,
+        candidato: { nome: 'Maria Oliveira' },
+      });
+
+      const resultado = await service.usuarioAtual('8', 'CANDIDATO');
+
+      expect(resultado.nome).toBe('Maria Oliveira');
+    });
+
+    it('devolve nome null para o chefe de seção (sem cadastro de eleitor/candidato)', async () => {
+      usuarioRepo.findOne.mockResolvedValue({
+        id: '1',
+        email: 'chefe@eleicao.com',
+        eleitor: null,
+        candidato: null,
+      });
+
+      const resultado = await service.usuarioAtual('1', 'CHEFE_SECAO');
+
+      expect(resultado).toEqual({
+        usuarioId: '1',
+        perfil: 'CHEFE_SECAO',
+        email: 'chefe@eleicao.com',
+        nome: null,
+      });
+    });
+
+    it('lança Unauthorized quando o usuário do token não existe mais', async () => {
+      usuarioRepo.findOne.mockResolvedValue(null);
+
+      await expect(service.usuarioAtual('99', 'ELEITOR')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
   });
 });

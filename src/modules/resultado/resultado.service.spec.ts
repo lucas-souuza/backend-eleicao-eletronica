@@ -158,12 +158,60 @@ describe('ResultadoService', () => {
     });
   });
 
+  describe('perfil CHEFE_SECAO', () => {
+    it('acompanha todos os cargos sem checar inscrição ou candidatura', async () => {
+      eleicaoRepo.findOne.mockResolvedValue(eleicaoComSituacao('ABERTA'));
+
+      const resultado = await service.consultar('1', '1', 'CHEFE_SECAO');
+
+      expect(resultado).toEqual({
+        eleicaoId: '1',
+        situacao: 'ABERTA',
+        resultados: linhas,
+      });
+      expect(eleitorRepo.findOne).not.toHaveBeenCalled();
+      expect(inscricaoRepo.findOne).not.toHaveBeenCalled();
+      expect(candidatoRepo.findOne).not.toHaveBeenCalled();
+      const [sql, parametros] = query.mock.calls[0] as [string, string[]];
+      expect(parametros).toEqual(['1']);
+      expect(sql).not.toContain('candidatura.cargo_id = $2');
+    });
+
+    it('vê o resultado final de uma eleição ENCERRADA', async () => {
+      eleicaoRepo.findOne.mockResolvedValue(eleicaoComSituacao('ENCERRADA'));
+
+      const resultado = await service.consultar('1', '1', 'CHEFE_SECAO');
+
+      expect(resultado.situacao).toBe('ENCERRADA');
+    });
+
+    it('também recebe 409 quando a eleição ainda está AGENDADA', async () => {
+      eleicaoRepo.findOne.mockResolvedValue(eleicaoComSituacao('AGENDADA'));
+
+      await expect(service.consultar('1', '1', 'CHEFE_SECAO')).rejects.toThrow(
+        ConflictException,
+      );
+      expect(query).not.toHaveBeenCalled();
+    });
+  });
+
+  it('pede o ID do cargo como texto na consulta (contrato com o app)', async () => {
+    eleicaoRepo.findOne.mockResolvedValue(eleicaoComSituacao('ABERTA'));
+
+    await service.consultar('1', '1', 'CHEFE_SECAO');
+
+    const [sql] = query.mock.calls[0] as [string];
+    expect(sql).toContain('cargo.id::text AS "cargoId"');
+  });
+
   it('lança Forbidden para perfis sem acesso aos resultados', async () => {
     eleicaoRepo.findOne.mockResolvedValue(eleicaoComSituacao('ABERTA'));
 
     await expect(
-      service.consultar('1', '7', 'CHEFE_SECAO' as unknown as 'ELEITOR'),
-    ).rejects.toThrow(new ForbiddenException('Perfil sem acesso aos resultados.'));
+      service.consultar('1', '7', 'VISITANTE' as unknown as 'ELEITOR'),
+    ).rejects.toThrow(
+      new ForbiddenException('Perfil sem acesso aos resultados.'),
+    );
     expect(query).not.toHaveBeenCalled();
   });
 });

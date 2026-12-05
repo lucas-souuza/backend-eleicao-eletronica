@@ -21,15 +21,20 @@ describe('EleitorService', () => {
   };
 
   let service: EleitorService;
-  let eleitorRepo: { create: jest.Mock; save: jest.Mock };
+  let eleitorRepo: { create: jest.Mock; save: jest.Mock; find: jest.Mock };
   let usuarioRepo: { create: jest.Mock; save: jest.Mock };
   let perfilRepo: { findOneBy: jest.Mock };
 
   beforeEach(() => {
     eleitorRepo = {
+      find: jest.fn(),
       create: jest.fn((dados: unknown) => dados),
       save: jest.fn((dados: object) =>
-        Promise.resolve({ ...dados, id: '3', criadoEm: new Date('2026-01-01') }),
+        Promise.resolve({
+          ...dados,
+          id: '3',
+          criadoEm: new Date('2026-01-01'),
+        }),
       ),
     };
     usuarioRepo = {
@@ -49,6 +54,7 @@ describe('EleitorService', () => {
       getRepository: jest.fn((entidade: unknown) => repositorios.get(entidade)),
     };
     const dataSource = {
+      getRepository: jest.fn((entidade: unknown) => repositorios.get(entidade)),
       transaction: jest.fn((cb: (m: typeof manager) => unknown) => cb(manager)),
     };
 
@@ -143,5 +149,45 @@ describe('EleitorService', () => {
     eleitorRepo.save.mockRejectedValue(erro);
 
     await expect(service.cadastrar(dto)).rejects.toBe(erro);
+  });
+
+  describe('listar', () => {
+    it('lista os eleitores ordenados por nome, sem dados sensíveis', async () => {
+      eleitorRepo.find.mockResolvedValue([
+        {
+          id: '3',
+          nome: 'Ana Lima',
+          cpf: '11111111111',
+          tituloEleitor: '123456789012',
+          telefone: '21999999999',
+          usuario: { email: 'ana@eleicao.com', senha: 'hash-secreto' },
+          criadoEm: new Date('2026-01-01'),
+        },
+      ]);
+
+      const resultado = await service.listar();
+
+      expect(eleitorRepo.find).toHaveBeenCalledWith({
+        relations: { usuario: true },
+        order: { nome: 'ASC' },
+      });
+      expect(resultado).toEqual([
+        {
+          id: '3',
+          nome: 'Ana Lima',
+          email: 'ana@eleicao.com',
+          criadoEm: new Date('2026-01-01'),
+        },
+      ]);
+      expect(Object.keys(resultado[0])).not.toEqual(
+        expect.arrayContaining(['cpf', 'senha', 'tituloEleitor', 'telefone']),
+      );
+    });
+
+    it('devolve lista vazia quando não há eleitores', async () => {
+      eleitorRepo.find.mockResolvedValue([]);
+
+      await expect(service.listar()).resolves.toEqual([]);
+    });
   });
 });

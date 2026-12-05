@@ -4,8 +4,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PartidoRespostaDto {
-  @ApiProperty({ description: 'ID do partido.', example: 1 })
-  id!: number;
+  @ApiProperty({ description: 'ID do partido.', example: '1' })
+  id!: string;
 
   @ApiProperty({
     description: 'Nome do partido.',

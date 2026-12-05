@@ -16,11 +16,11 @@ export class CandidaturaRespostaDto {
   @ApiProperty({ description: 'ID da eleição.', example: '1' })
   eleicaoId!: string;
 
-  @ApiProperty({ description: 'ID do cargo.', example: 4 })
-  cargoId!: number;
+  @ApiProperty({ description: 'ID do cargo.', example: '4' })
+  cargoId!: string;
 
-  @ApiProperty({ description: 'ID do partido.', example: 1 })
-  partidoId!: number;
+  @ApiProperty({ description: 'ID do partido.', example: '1' })
+  partidoId!: string;
 
   @ApiProperty({ description: 'Número do candidato na urna.', example: '45' })
   numeroEleitoral!: string;

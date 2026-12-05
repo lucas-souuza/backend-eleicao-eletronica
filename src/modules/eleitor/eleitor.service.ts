@@ -17,6 +17,21 @@ import { CadastrarEleitorDto } from './dto/cadastrar-eleitor.dto';
 export class EleitorService {
   constructor(private readonly dataSource: DataSource) {}
 
+  /** Lista os eleitores (sem CPF, título, telefone ou senha), por ordem alfabética. */
+  async listar() {
+    const eleitores = await this.dataSource.getRepository(Eleitor).find({
+      relations: { usuario: true },
+      order: { nome: 'ASC' },
+    });
+
+    return eleitores.map((eleitor) => ({
+      id: eleitor.id,
+      nome: eleitor.nome,
+      email: eleitor.usuario?.email ?? '',
+      criadoEm: eleitor.criadoEm,
+    }));
+  }
+
   async cadastrar(dto: CadastrarEleitorDto) {
     try {
       return await this.dataSource.transaction(async (manager) => {

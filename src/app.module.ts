@@ -25,7 +25,8 @@ import { ResultadoModule } from './modules/resultado/resultado.module';
     TypeOrmModule.forRoot({
       type: 'postgres',
       url: process.env.DATABASE_URL,
-      ssl: true,
+      // SSL ligado por padrão (Neon, Render etc.). Use DATABASE_SSL=false para um Postgres local sem SSL.
+      ssl: process.env.DATABASE_SSL !== 'false',
 
       autoLoadEntities: true,
       synchronize: false,
