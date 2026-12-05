@@ -1,0 +1,7 @@
+{
+  "name": "eleicao-eletronica-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
