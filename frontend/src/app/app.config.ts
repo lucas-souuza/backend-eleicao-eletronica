@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -8,6 +8,8 @@ import { PreloadAllModules, provideRouter, RouteReuseStrategy, withPreloading } 
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { erroInterceptor } from './core/interceptors/erro.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,7 +19,8 @@ export const appConfig: ApplicationConfig = {
     provideIonicAngular(),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideRouter(routes, withPreloading(PreloadAllModules)),
-    // HttpClient: usado pelos services para chamar a API
-    provideHttpClient(),
+    // HttpClient: usado pelos services para chamar a API.
+    // Os interceptors rodam em toda requisição (token e tratamento do 401).
+    provideHttpClient(withInterceptors([authInterceptor, erroInterceptor])),
   ],
 };
