@@ -14,6 +14,9 @@ const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: '.',
   testRegex: '.*\\.spec\\.ts$',
+  // O app Ionic (pasta frontend/) tem as próprias configurações de teste.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/frontend/'],
+  modulePathIgnorePatterns: ['<rootDir>/frontend/'],
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
