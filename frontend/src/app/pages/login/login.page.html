@@ -1,0 +1,54 @@
+<ion-content class="ion-padding">
+  <div class="login">
+    <div class="marca">
+      <ion-icon name="flag-outline" color="primary" />
+      <h1>Eleição Eletrônica</h1>
+      <p>Entre com o e-mail e a senha cadastrados.</p>
+    </div>
+
+    <form [formGroup]="formulario" (ngSubmit)="entrar()">
+      <ion-input
+        formControlName="email"
+        type="email"
+        label="E-mail"
+        labelPlacement="floating"
+        fill="outline"
+        autocomplete="email"
+        inputmode="email"
+        errorText="Informe um e-mail válido."
+      />
+
+      <ion-input
+        formControlName="senha"
+        type="password"
+        label="Senha"
+        labelPlacement="floating"
+        fill="outline"
+        autocomplete="current-password"
+        errorText="A senha tem no mínimo 8 caracteres."
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+
+      @if (erro()) {
+        <ion-text color="danger">
+          <p class="erro">{{ erro() }}</p>
+        </ion-text>
+      }
+
+      <ion-button type="submit" expand="block" [disabled]="enviando()">
+        @if (enviando()) {
+          <ion-spinner name="crescent" />
+        } @else {
+          <ion-icon slot="start" name="log-in-outline" />
+          Entrar
+        }
+      </ion-button>
+    </form>
+
+    <ion-button fill="clear" expand="block" routerLink="/integrantes">
+      <ion-icon slot="start" name="people-outline" />
+      Integrantes do grupo
+    </ion-button>
+  </div>
+</ion-content>

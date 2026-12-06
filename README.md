@@ -1,132 +1,176 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Sistema de Eleição Eletrônica
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Sistema web para gerenciamento de eleições, inscrições de eleitores, candidaturas, votação e apuração de resultados.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Entregáveis
 
-## Description
+- **Repositório Git:** [GitHub](https://github.com/lucas-souuza/backend-eleicao-eletronica/tree/develop)
+- **Documentação da API (Swagger):** [GitHub Pages](https://lucas-souuza.github.io/backend-eleicao-eletronica/)
+- **Integrantes:** Cristiano Reis, Gabriel Viola, Guilherme Roupe, Lucas Martins
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+> O endereço local do Swagger funcionando com o try out, bearer token e execute, como `http://localhost:3000/docs`, funciona apenas para quem está executando a API na própria máquina.
 
-## Project setup
+## Arquitetura
 
-```bash
-$ npm install
-```
+A aplicação utiliza uma arquitetura de **monólito modular** com NestJS. O sistema é executado como uma aplicação, mas seu código é dividido em módulos por responsabilidade do domínio. Cada módulo pode concentrar entidades, regras de negócio, serviços e endpoints relacionados à sua funcionalidade.
 
-## Compile and run the project
+A API utiliza PostgreSQL como banco de dados e TypeORM para mapeamento das entidades e execução das migrations. As alterações de estrutura do banco são controladas por migrations; a sincronização automática de entidades está desativada (`synchronize: false`).
 
-```bash
-# development
-$ npm run start
+A autenticação utiliza JWT. O perfil do usuário determina o acesso às operações protegidas. A aplicação conecta-se ao PostgreSQL hospedado no Neon.
 
-# watch mode
-$ npm run start:dev
+## Modularização
 
-# production mode
-$ npm run start:prod
-```
+Os módulos representam as principais áreas funcionais do sistema:
 
-## Run tests
+- **Auth:** autenticação, emissão de token e identificação do usuário autenticado.
+- **Usuario e Perfil:** contas de acesso e seus perfis.
+- **Eleitor:** cadastro e dados dos eleitores.
+- **Candidato:** cadastro e dados dos candidatos.
+- **Eleicao e SituacaoEleicao:** eleições e seus estados, incluindo abertura e encerramento.
+- **Cargo e Partido:** cargos em disputa e partidos.
+- **InscricaoEleitor:** vínculo de eleitores com eleições.
+- **Candidatura:** associação de candidato, eleição, cargo e partido, incluindo o número eleitoral.
+- **Voto:** registro da escolha computada para uma candidatura.
+- **ControleVotacao:** registro usado para controlar a participação do eleitor por eleição e cargo.
+- **Apuração/Resultados:** consulta da quantidade de votos computados para as candidaturas.
 
-```bash
-# unit tests
-$ npm run test
+## Modelagem do banco de dados
 
-# e2e tests
-$ npm run test:e2e
+As tabelas usam nomes no plural, enquanto as classes e entidades TypeScript usam nomes no singular. As chaves primárias são do tipo `BIGINT` no PostgreSQL e são representadas como `string` no TypeScript para evitar perda de precisão.
 
-# test coverage
-$ npm run test:cov
-```
+Principais relações:
 
-## Deployment
+- Um perfil pode estar associado a vários usuários.
+- Um usuário pode estar associado a um cadastro de eleitor ou de candidato.
+- Uma eleição possui uma situação.
+- Uma inscrição associa um eleitor a uma eleição.
+- Uma candidatura associa candidato, eleição, cargo e partido.
+- Um voto referencia a candidatura que recebeu o voto.
+- O controle de votação associa eleitor, eleição e cargo para impedir que o mesmo eleitor vote mais de uma vez no mesmo cargo daquela eleição.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Para preservar a separação entre participação e escolha, a tabela `votos` não possui relacionamento direto com `eleitores`. A tabela `controles_votacao` registra a participação, enquanto `votos` permite a apuração por candidatura.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Restrições de unicidade no banco protegem regras como e-mail, CPF, título eleitoral, número eleitoral por eleição e cargo, inscrição e voto duplicados, conforme definido no esquema e nas migrations.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+## Tecnologias
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- Node.js 26.13.0
+- npm 12.2.0
+- NestJS
+- TypeScript
+- TypeORM
+- PostgreSQL
+- JWT
+- Docker e Docker Compose
 
-## Observability
+## Executar localmente com Docker
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+1. Clone o repositório:
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+   ```bash
+   git clone https://github.com/lucas-souuza/backend-eleicao-eletronica.git
+   cd backend-eleicao-eletronica
+   ```
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+2. Crie o arquivo de ambiente local:
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-```bash
-$ npx @nestjs/observe link
-```
+3. Preencha o `.env` com as configurações necessárias, como a URL do banco e o segredo JWT. **Não compartilhe nem versione esse arquivo.**
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+4. Inicie a aplicação:
 
-Or do it by hand:
+   ```bash
+   docker compose up --build
+   ```
+
+5. A API ficará disponível em `http://localhost:3000/v1/api`. A documentação Swagger fica em `http://localhost:3000/docs`.
+
+> **Celular na mesma rede (app Ionic):** o `compose.yaml` publica a porta 3000 em todas as interfaces. Use o IP da máquina (ex.: `http://192.168.0.10:3000/v1/api`) e libere a porta 3000 no firewall. O Android bloqueia HTTP sem criptografia por padrão; por isso, para o APK, o ideal é usar a API publicada com HTTPS (veja **Deploy**).
+
+Para encerrar a aplicação:
 
 ```bash
-$ npm install @nestjs/observe
+docker compose down
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+## Variáveis de ambiente
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `DATABASE_URL` | sim | URL de conexão do PostgreSQL. |
+| `DATABASE_SSL` | não | SSL do banco. Padrão `true`; use `false` só para Postgres local sem SSL. |
+| `JWT_SECRET` | sim | Segredo usado para assinar os tokens. |
+| `JWT_EXPIRES_IN` | não | Validade do token (`15m`, `60m`, `8h`...). Padrão `60m`. |
+| `CORS_ORIGINS` | não | Origens permitidas, separadas por vírgula. Vazio = origens de desenvolvimento do Ionic/Capacitor. |
+| `PORT` | não | Porta da API. Padrão `3000`. |
+| `INITIAL_ADMIN_EMAIL` / `INITIAL_ADMIN_PASSWORD` | para o seed | Usuário inicial (chefe de seção) criado por `npm run seed:chefe`. |
+| `SEED_VOTACAO_PASSWORD` | para o seed | Senha dos usuários de demonstração de `npm run seed:votacao`. |
 
-## Resources
+## Endpoints
 
-Check out a few resources that may come in handy when working with NestJS:
+Prefixo `/v1/api`. Documentação interativa em `/docs`. Todas as rotas, exceto o login, exigem `Authorization: Bearer <token>`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Método e rota | Perfis | Descrição |
+|---|---|---|
+| `POST /auth/login` | público | Login. Devolve `access_token`, `perfil` e `expires_in` (segundos). |
+| `GET /auth/me` | todos | `usuarioId`, `perfil`, `email` e `nome` (`null` para o chefe). |
+| `GET /eleicoes` | chefe, eleitor, candidato | Chefe: todas. Eleitor: a eleição em que está inscrito. Candidato: as eleições em que concorre. |
+| `POST /eleicoes` | chefe | Cadastra eleição (situação `AGENDADA`). |
+| `PATCH /eleicoes/:id` | chefe | Altera data, turno e horários. Só `AGENDADA`. |
+| `DELETE /eleicoes/:id` | chefe | Exclui. Só `AGENDADA` e sem inscrições/candidaturas. |
+| `PATCH /eleicoes/:id/abrir` | chefe | `AGENDADA` → `ABERTA`. |
+| `PATCH /eleicoes/:id/encerrar` | chefe | `ABERTA` → `ENCERRADA`. |
+| `GET /eleicoes/:id/candidaturas` | chefe, eleitor | **Cédula** agrupada por cargo, com `jaVotou` por cargo (eleitor). Sem contagem de votos. |
+| `GET /eleicoes/:id/resultados` | chefe, eleitor, candidato | Votos por candidatura. Candidato vê só o próprio cargo. |
+| `GET /cargos` | todos | Lista de cargos. |
+| `GET /partidos` | todos | Lista de partidos. |
+| `POST /partidos` | chefe | Cadastra partido. |
+| `PATCH /partidos/:id` | chefe | Altera nome e/ou sigla. |
+| `DELETE /partidos/:id` | chefe | Exclui (409 se houver candidaturas). |
+| `GET /candidatos` · `POST /candidatos` | chefe | Lista (sem CPF/senha) e cadastra. |
+| `GET /eleitores` · `POST /eleitores` | chefe | Lista (sem CPF/título/senha) e cadastra. |
+| `POST /candidaturas` | chefe | Cadastra candidatura (eleição `AGENDADA`). |
+| `DELETE /candidaturas/:id` | chefe | Exclui (eleição `AGENDADA`). |
+| `POST /inscricoes-eleitor` | chefe | Inscreve eleitor em uma eleição `AGENDADA`. |
+| `DELETE /inscricoes-eleitor/:id` | chefe | Exclui a inscrição (eleição `AGENDADA`). |
+| `POST /votos` | eleitor | Registra voto (eleição `ABERTA`, um voto por cargo). |
 
-## Support
+**Convenções:** todos os IDs trafegam como **texto**; horários podem vir como `HH:mm` ou `HH:mm:ss`; erros têm `message` em português pronta para exibir ao usuário.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+**Códigos de erro que o app deve tratar:** `401` (token ausente/expirado ou credenciais inválidas), `403` (perfil sem permissão ou eleitor não inscrito), `404` (não encontrado), `409` (regra de negócio: eleição fechada, voto repetido, duplicidade).
 
-## Stay in touch
+## Deploy
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+O banco já pode ficar em um serviço gerenciado (ex.: Neon). Para publicar a API com HTTPS (recomendado para o APK, que não aceita HTTP por padrão no Android):
 
-## License
+1. Crie um *Web Service* em Render, Railway ou similar apontando para este repositório, usando o `Dockerfile` com o estágio `production` (`docker build --target production .`).
+2. Configure as variáveis: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS` e `PORT` (a plataforma costuma definir a porta).
+3. Aplique as migrations uma vez, de uma máquina com acesso ao banco:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+   ```bash
+   npm run typeorm -- migration:run -d src/database/data-source.ts
+   npm run seed:chefe      # cria o chefe de seção inicial
+   npm run seed:votacao    # opcional: cenário de demonstração
+   ```
+
+4. Use a URL pública (`https://<seu-servico>/v1/api`) como `apiUrl` do app Ionic.
+
+## Migrations
+
+As migrations registram as mudanças no esquema do banco. Ao alterar a modelagem, crie uma nova migration e revise o arquivo gerado antes de aplicá-la ao banco.
+
+## Testes
+
+Os testes unitários (Jest) ficam ao lado do código, em arquivos `*.spec.ts`, e usam mocks no lugar do banco. Exigem o Node indicado no `.nvmrc`.
+
+```bash
+npm test             # todos os testes unitários
+npm test -- voto     # só os arquivos que contêm "voto" no nome
+npm run test:cov     # relatório de cobertura
+npm run test:e2e     # testes e2e (exigem TEST_DATABASE_URL de um banco exclusivo de testes)
+```
+
+O que é coberto: regras de negócio dos services (voto único e sigiloso, ciclo da eleição, cédula, resultados por perfil, alteração e exclusão), controle de acesso por perfil (`PerfisGuard`), login e `/auth/me`, configuração de CORS e validação dos DTOs.

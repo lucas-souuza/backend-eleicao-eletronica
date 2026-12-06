@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: .
+      target: development
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+    ports:
+      # Publicada em todas as interfaces para o celular (app Ionic) alcançar a API
+      # pelo IP da máquina na rede local, ex.: http://192.168.0.10:3000/v1/api.
+      # Para acesso só local, troque por "127.0.0.1:3000:3000".
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    init: true
+    command: npm run start:dev
+
+volumes:
+  node_modules:

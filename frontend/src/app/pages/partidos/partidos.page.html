@@ -1,0 +1,42 @@
+<app-cabecalho titulo="Partidos" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Nenhum partido cadastrado. Toque em + para cadastrar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (partido of partidos(); track partido.id) {
+        <ion-item-sliding #deslizavel>
+          <ion-item button (click)="editar(partido)">
+            <ion-badge slot="start" color="primary">{{ partido.sigla }}</ion-badge>
+            <ion-label>{{ partido.nome }}</ion-label>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option (click)="editar(partido, deslizavel)">
+              <ion-icon slot="icon-only" name="create-outline" />
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="excluir(partido, deslizavel)">
+              <ion-icon slot="icon-only" name="trash-outline" />
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/partidos/novo" aria-label="Cadastrar partido">
+      <ion-icon name="add-outline" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,21 @@
+/*
+ * Estilos globais do app.
+ * Os arquivos abaixo são os estilos base do Ionic.
+ */
+
+/* Obrigatórios para os componentes do Ionic */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+
+/* Utilitários opcionais (padding, alinhamento de texto, flex etc.) */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+/* Modo escuro automático, conforme o sistema do celular */
+@import '@ionic/angular/css/palettes/dark.system.css';

@@ -1,0 +1,35 @@
+<app-cabecalho titulo="Início" [voltar]="false" [sair]="true" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Bem-vindo(a)</ion-card-subtitle>
+      <ion-card-title>{{ usuario()?.nome ?? nomePerfil() }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="primary">
+        <ion-icon name="person-circle-outline" />
+        <ion-label>{{ nomePerfil() }}</ion-label>
+      </ion-chip>
+      @if (usuario()?.email) {
+        <p class="email">{{ usuario()?.email }}</p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list inset>
+    @for (item of itens(); track item.rota) {
+      <ion-item [routerLink]="item.rota" detail>
+        <ion-icon slot="start" [name]="item.icone" color="primary" />
+        <ion-label>
+          <h2>{{ item.titulo }}</h2>
+          <p>{{ item.descricao }}</p>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+</ion-content>
