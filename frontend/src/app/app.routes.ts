@@ -30,6 +30,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/partidos/partidos.page').then((m) => m.PartidosPage),
   },
   {
+    path: 'partidos/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () =>
+      import('./pages/partidos/partido-form.page').then((m) => m.PartidoFormPage),
+  },
+  {
+    path: 'partidos/:id',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () =>
+      import('./pages/partidos/partido-form.page').then((m) => m.PartidoFormPage),
+  },
+  {
     // Pública: pode ser aberta antes ou depois do login
     path: 'integrantes',
     loadComponent: () =>

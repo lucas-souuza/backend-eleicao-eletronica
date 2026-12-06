@@ -1,0 +1,43 @@
+<app-cabecalho [titulo]="editando() ? 'Editar partido' : 'Novo partido'" voltarPara="/partidos" />
+
+<ion-content class="ion-padding">
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Partido não encontrado. Ele pode ter sido excluído."
+    (tentarNovamente)="carregarPartido()"
+  />
+
+  @if (estado() === 'pronto') {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+      <ion-input
+        formControlName="nome"
+        label="Nome"
+        labelPlacement="floating"
+        fill="outline"
+        [counter]="true"
+        maxlength="100"
+        errorText="Informe o nome do partido."
+      />
+
+      <ion-input
+        formControlName="sigla"
+        label="Sigla"
+        labelPlacement="floating"
+        fill="outline"
+        [counter]="true"
+        maxlength="15"
+        helperText="Única. É salva em letras maiúsculas."
+        errorText="Informe a sigla do partido."
+      />
+
+      <ion-button type="submit" expand="block" [disabled]="salvando()">
+        @if (salvando()) {
+          <ion-spinner name="crescent" />
+        } @else {
+          {{ editando() ? 'Salvar alterações' : 'Cadastrar' }}
+        }
+      </ion-button>
+    </form>
+  }
+</ion-content>
