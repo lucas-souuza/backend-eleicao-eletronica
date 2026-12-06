@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
+import { registrarIcones } from './core/config/icones';
+
 /**
  * Componente raiz do app.
  * O <ion-router-outlet> mostra a página da rota atual (veja app.routes.ts).
@@ -14,4 +16,8 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
     </ion-app>
   `,
 })
-export class App {}
+export class App {
+  constructor() {
+    registrarIcones();
+  }
+}
