@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, visitanteGuard } from './core/guards/auth.guard';
+import { perfilGuard } from './core/guards/perfil.guard';
 
 /**
  * Rotas do app. Cada página é carregada sob demanda (loadComponent).
@@ -21,6 +22,12 @@ export const routes: Routes = [
     path: 'inicio',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/inicio/inicio.page').then((m) => m.InicioPage),
+  },
+  // ---- Chefe da Seção ----
+  {
+    path: 'partidos',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/partidos/partidos.page').then((m) => m.PartidosPage),
   },
   {
     // Pública: pode ser aberta antes ou depois do login
