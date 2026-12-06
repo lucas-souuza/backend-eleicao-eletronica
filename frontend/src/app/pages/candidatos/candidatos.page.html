@@ -1,0 +1,38 @@
+<app-cabecalho titulo="Candidatos" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <ion-button expand="block" fill="outline" routerLink="/candidaturas">
+    <ion-icon slot="start" name="list-outline" />
+    Gerenciar candidaturas
+  </ion-button>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Nenhum candidato cadastrado. Toque em + para cadastrar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (candidato of candidatos(); track candidato.id) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ candidato.nome }}</h2>
+            <p>{{ candidato.email }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/candidatos/novo" aria-label="Cadastrar candidato">
+      <ion-icon name="add-outline" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

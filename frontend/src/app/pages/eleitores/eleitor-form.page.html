@@ -1,0 +1,16 @@
+<app-cabecalho titulo="Novo eleitor" voltarPara="/eleitores" />
+
+<ion-content class="ion-padding">
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <ion-input formControlName="nome" label="Nome completo" labelPlacement="floating" fill="outline" maxlength="150" errorText="Informe o nome do eleitor." />
+    <ion-input formControlName="email" type="email" label="E-mail de acesso" labelPlacement="floating" fill="outline" maxlength="150" errorText="Informe um e-mail válido." />
+    <ion-input formControlName="senha" type="password" label="Senha" labelPlacement="floating" fill="outline" minlength="8" helperText="Mínimo de 8 caracteres." errorText="A senha deve ter pelo menos 8 caracteres." />
+    <ion-input formControlName="cpf" type="text" inputmode="numeric" label="CPF" labelPlacement="floating" fill="outline" maxlength="11" helperText="Digite os 11 números, sem pontos ou traço." errorText="O CPF deve ter 11 números." />
+    <ion-input formControlName="titulo" type="text" inputmode="numeric" label="Título de eleitor" labelPlacement="floating" fill="outline" maxlength="12" helperText="Digite os 12 números." errorText="O título deve ter 12 números." />
+    <ion-input formControlName="telefone" type="tel" inputmode="tel" label="Telefone (opcional)" labelPlacement="floating" fill="outline" maxlength="20" />
+
+    <ion-button type="submit" expand="block" [disabled]="salvando()">
+      @if (salvando()) { <ion-spinner name="crescent" /> } @else { Cadastrar eleitor }
+    </ion-button>
+  </form>
+</ion-content>
