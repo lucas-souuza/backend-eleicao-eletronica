@@ -42,6 +42,23 @@ export const routes: Routes = [
       import('./pages/partidos/partido-form.page').then((m) => m.PartidoFormPage),
   },
   {
+    path: 'eleicoes',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/eleicoes/eleicoes.page').then((m) => m.EleicoesPage),
+  },
+  {
+    path: 'eleicoes/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () =>
+      import('./pages/eleicoes/eleicao-form.page').then((m) => m.EleicaoFormPage),
+  },
+  {
+    path: 'eleicoes/:id',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () =>
+      import('./pages/eleicoes/eleicao-form.page').then((m) => m.EleicaoFormPage),
+  },
+  {
     // Pública: pode ser aberta antes ou depois do login
     path: 'integrantes',
     loadComponent: () =>

@@ -1,0 +1,58 @@
+<app-cabecalho titulo="Eleições" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Nenhuma eleição cadastrada. Toque em + para cadastrar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (eleicao of eleicoes(); track eleicao.id) {
+        <ion-item-sliding #deslizavel>
+          <ion-item>
+            <ion-label>
+              <h2>{{ formatarData(eleicao.dataEleicao) }} · {{ eleicao.turno }}º turno</h2>
+              <p>{{ eleicao.horarioAbertura.slice(0, 5) }}–{{ eleicao.horarioEncerramento.slice(0, 5) }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="eleicao.situacao === 'ABERTA' ? 'success' : 'medium'">
+              {{ eleicao.situacao === 'AGENDADA' ? 'Agendada' : eleicao.situacao === 'ABERTA' ? 'Aberta' : 'Encerrada' }}
+            </ion-badge>
+          </ion-item>
+
+          <ion-item-options side="end">
+            @if (eleicao.situacao === 'AGENDADA') {
+              <ion-item-option (click)="editar(eleicao, deslizavel)">
+                <ion-icon slot="icon-only" name="create-outline" />
+              </ion-item-option>
+              <ion-item-option color="success" (click)="abrir(eleicao, deslizavel)">
+                <ion-icon slot="icon-only" name="play-outline" />
+                Abrir
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="excluir(eleicao, deslizavel)">
+                <ion-icon slot="icon-only" name="trash-outline" />
+              </ion-item-option>
+            } @else if (eleicao.situacao === 'ABERTA') {
+              <ion-item-option color="warning" (click)="encerrar(eleicao, deslizavel)">
+                <ion-icon slot="icon-only" name="stop-outline" />
+                Encerrar
+              </ion-item-option>
+            }
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/eleicoes/novo" aria-label="Cadastrar eleição">
+      <ion-icon name="add-outline" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

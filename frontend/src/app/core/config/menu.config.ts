@@ -26,6 +26,13 @@ export const ITENS_MENU: ItemMenu[] = [
     perfis: ['CHEFE_SECAO'],
   },
   {
+    titulo: 'Eleições',
+    descricao: 'Cadastrar, alterar e controlar votações',
+    icone: 'calendar-outline',
+    rota: '/eleicoes',
+    perfis: ['CHEFE_SECAO'],
+  },
+  {
     titulo: 'Integrantes do grupo',
     descricao: 'Quem desenvolveu o app',
     icone: 'people-outline',

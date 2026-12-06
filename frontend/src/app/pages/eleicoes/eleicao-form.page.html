@@ -1,0 +1,60 @@
+<app-cabecalho [titulo]="editando() ? 'Editar eleição' : 'Nova eleição'" voltarPara="/eleicoes" />
+
+<ion-content class="ion-padding">
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Eleição não encontrada ou não está mais agendada."
+    (tentarNovamente)="carregarEleicao()"
+  />
+
+  @if (estado() === 'pronto') {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+      <ion-input
+        formControlName="dataEleicao"
+        type="date"
+        label="Data da eleição"
+        labelPlacement="floating"
+        fill="outline"
+        errorText="Informe uma data válida."
+      />
+
+      <ion-select
+        formControlName="turno"
+        label="Turno"
+        labelPlacement="floating"
+        fill="outline"
+        interface="popover"
+      >
+        <ion-select-option [value]="1">1º turno</ion-select-option>
+        <ion-select-option [value]="2">2º turno</ion-select-option>
+      </ion-select>
+
+      <ion-input
+        formControlName="horarioAbertura"
+        type="time"
+        label="Horário de abertura"
+        labelPlacement="floating"
+        fill="outline"
+        errorText="Informe o horário de abertura."
+      />
+
+      <ion-input
+        formControlName="horarioEncerramento"
+        type="time"
+        label="Horário de encerramento"
+        labelPlacement="floating"
+        fill="outline"
+        errorText="Informe o horário de encerramento."
+      />
+
+      <ion-button type="submit" expand="block" [disabled]="salvando()">
+        @if (salvando()) {
+          <ion-spinner name="crescent" />
+        } @else {
+          {{ editando() ? 'Salvar alterações' : 'Cadastrar' }}
+        }
+      </ion-button>
+    </form>
+  }
+</ion-content>

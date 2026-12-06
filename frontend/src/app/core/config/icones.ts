@@ -4,6 +4,7 @@ import {
   alertCircleOutline,
   arrowBackOutline,
   barChartOutline,
+  calendarOutline,
   checkmarkCircleOutline,
   cloudOfflineOutline,
   createOutline,
@@ -13,7 +14,9 @@ import {
   logOutOutline,
   peopleOutline,
   personCircleOutline,
+  playOutline,
   refreshOutline,
+  stopOutline,
   trashOutline,
 } from 'ionicons/icons';
 
@@ -28,6 +31,7 @@ export function registrarIcones(): void {
     alertCircleOutline,
     arrowBackOutline,
     barChartOutline,
+    calendarOutline,
     checkmarkCircleOutline,
     cloudOfflineOutline,
     createOutline,
@@ -37,7 +41,9 @@ export function registrarIcones(): void {
     logOutOutline,
     peopleOutline,
     personCircleOutline,
+    playOutline,
     refreshOutline,
+    stopOutline,
     trashOutline,
   });
 }
