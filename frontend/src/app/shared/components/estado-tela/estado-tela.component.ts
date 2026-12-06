@@ -57,7 +57,7 @@ export type Estado = 'carregando' | 'erro' | 'vazio' | 'pronto';
       text-align: center;
       color: var(--ion-color-medium);
     }
-    ion-icon {
+    .estado > ion-icon {
       font-size: 48px;
     }
     p {
