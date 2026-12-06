@@ -17,4 +17,10 @@ export const routes: Routes = [
     canActivate: [visitanteGuard],
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
   },
+  {
+    // Pública: pode ser aberta antes ou depois do login
+    path: 'integrantes',
+    loadComponent: () =>
+      import('./pages/integrantes/integrantes.page').then((m) => m.IntegrantesPage),
+  },
 ];
