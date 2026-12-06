@@ -47,4 +47,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/integrantes/integrantes.page').then((m) => m.IntegrantesPage),
   },
+  // Endereço desconhecido: volta para o início (ou para o login, pelo authGuard)
+  { path: '**', redirectTo: 'inicio' },
 ];
