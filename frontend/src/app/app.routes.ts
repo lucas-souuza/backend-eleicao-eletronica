@@ -55,6 +55,11 @@ export const routes: Routes = [
       import('./pages/selecao-eleicao/selecao-eleicao.page').then((m) => m.SelecaoEleicaoPage),
   },
   {
+    path: 'votacao/:eleicaoId',
+    canActivate: [authGuard, perfilGuard('ELEITOR')],
+    loadComponent: () => import('./pages/votacao/votacao.page').then((m) => m.VotacaoPage),
+  },
+  {
     path: 'resultados',
     canActivate: [authGuard, perfilGuard('CHEFE_SECAO', 'ELEITOR', 'CANDIDATO')],
     data: { modo: 'resultados' },

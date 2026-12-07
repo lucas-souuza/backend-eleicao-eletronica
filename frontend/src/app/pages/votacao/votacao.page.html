@@ -1,0 +1,83 @@
+<app-cabecalho titulo="Cédula de votação" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Esta eleição não possui candidaturas para votar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (cedula(); as cedulaAtual) {
+    @if (estado() === 'pronto') {
+      @if (cedulaAtual.situacao !== 'ABERTA') {
+        <ion-note color="warning" class="aviso-situacao">
+          @if (cedulaAtual.situacao === 'AGENDADA') {
+            A votação ainda não foi aberta.
+          } @else {
+            A votação foi encerrada e não é mais possível votar.
+          }
+        </ion-note>
+      }
+
+      @for (cargo of cedulaAtual.cargos; track cargo.cargoId) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ cargo.cargoNome }}</ion-card-title>
+            @if (cargo.jaVotou) {
+              <ion-badge color="success">Voto registrado</ion-badge>
+            }
+          </ion-card-header>
+
+          <ion-card-content>
+            @if (cargo.candidaturas.length === 0) {
+              <p>Nenhuma candidatura disponível para este cargo.</p>
+            } @else {
+              <ion-list>
+                @for (candidatura of cargo.candidaturas; track candidatura.candidaturaId) {
+                  <ion-item
+                    button
+                    [disabled]="!podeVotar(cargo)"
+                    (click)="selecionar(cargo.cargoId, candidatura.candidaturaId)"
+                  >
+                    <ion-badge slot="start">{{ candidatura.numeroEleitoral }}</ion-badge>
+                    <ion-label>
+                      <h2>{{ candidatura.candidatoNome }}</h2>
+                      <p>{{ candidatura.partidoSigla }} — {{ candidatura.partidoNome }}</p>
+                    </ion-label>
+                    @if (selecoes()[cargo.cargoId] === candidatura.candidaturaId) {
+                      <ion-icon
+                        slot="end"
+                        name="checkmark-circle-outline"
+                        color="primary"
+                        aria-label="Candidatura selecionada"
+                      />
+                    }
+                  </ion-item>
+                }
+              </ion-list>
+
+              @if (!cargo.jaVotou && cedulaAtual.situacao === 'ABERTA') {
+                <ion-button
+                  expand="block"
+                  [disabled]="!selecoes()[cargo.cargoId] || votoEmAndamento() !== null"
+                  (click)="registrarVoto(cargo)"
+                >
+                  @if (votoEmAndamento() === cargo.cargoId) {
+                    <ion-spinner name="crescent" />
+                  } @else {
+                    Registrar voto
+                  }
+                </ion-button>
+              }
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  }
+</ion-content>
