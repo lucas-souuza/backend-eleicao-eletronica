@@ -47,6 +47,20 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/integrantes/integrantes.page').then((m) => m.IntegrantesPage),
   },
+  {
+    path: 'votacao',
+    canActivate: [authGuard, perfilGuard('ELEITOR')],
+    data: { modo: 'votar' },
+    loadComponent: () =>
+      import('./pages/selecao-eleicao/selecao-eleicao.page').then((m) => m.SelecaoEleicaoPage),
+  },
+  {
+    path: 'resultados',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO', 'ELEITOR', 'CANDIDATO')],
+    data: { modo: 'resultados' },
+    loadComponent: () =>
+      import('./pages/selecao-eleicao/selecao-eleicao.page').then((m) => m.SelecaoEleicaoPage),
+  },
   // Endereço desconhecido: volta para o início (ou para o login, pelo authGuard)
   { path: '**', redirectTo: 'inicio' },
 ];

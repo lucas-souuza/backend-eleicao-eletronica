@@ -32,4 +32,18 @@ export const ITENS_MENU: ItemMenu[] = [
     rota: '/integrantes',
     perfis: ['CHEFE_SECAO', 'ELEITOR', 'CANDIDATO'],
   },
+  {
+    titulo: 'Votar',
+    descricao: 'Escolher uma eleição e registrar seu voto',
+    icone: 'checkmark-circle-outline',
+    rota: '/votacao',
+    perfis: ['ELEITOR'],
+  },
+  {
+    titulo: 'Resultados',
+    descricao: 'Acompanhar a apuração e consultar resultados finais',
+    icone: 'bar-chart-outline',
+    rota: '/resultados',
+    perfis: ['CHEFE_SECAO', 'ELEITOR', 'CANDIDATO'],
+  },
 ];

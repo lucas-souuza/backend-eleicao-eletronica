@@ -1,0 +1,47 @@
+<app-cabecalho [titulo]="titulo()" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    [mensagemVazio]="mensagemVazia()"
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (eleicao of eleicoes(); track eleicao.id) {
+        <ion-item>
+          <ion-label>
+            <h2>Eleição de {{ formatarData(eleicao.dataEleicao) }} — {{ eleicao.turno }}º turno</h2>
+            <p>{{ rotuloAcao(eleicao.situacao) }}</p>
+          </ion-label>
+          <ion-badge
+            slot="end"
+            [color]="
+              eleicao.situacao === 'ABERTA'
+                ? 'success'
+                : eleicao.situacao === 'ENCERRADA'
+                  ? 'medium'
+                  : 'warning'
+            "
+          >
+            {{ eleicao.situacao }}
+          </ion-badge>
+          <ion-button
+            slot="end"
+            fill="outline"
+            [disabled]="!disponivel(eleicao)"
+            [routerLink]="[rotaDetalhe(), eleicao.id]"
+          >
+            {{ modo() === 'votar' ? 'Votar' : 'Resultados' }}
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>
