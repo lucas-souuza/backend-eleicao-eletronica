@@ -1,0 +1,63 @@
+<app-cabecalho titulo="Resultados da eleição" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  @if (resultado(); as apuracao) {
+    <ion-note [color]="apuracao.situacao === 'ABERTA' ? 'primary' : 'success'" class="situacao">
+      {{ apuracao.situacao === 'ABERTA' ? 'Apuração parcial' : 'Resultado final' }}
+    </ion-note>
+  }
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Esta eleição não possui candidaturas para apurar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto' && resultado(); as apuracao) {
+    @for (grupo of grupos(); track grupo.cargoId) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ grupo.cargoNome }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (grupo.semVotos) {
+            <ion-note color="medium">Ainda não há votos registrados para este cargo.</ion-note>
+          } @else if (grupo.empate) {
+            <ion-note color="warning">
+              Empate na liderança com {{ formatarVotos(grupo.maiorVotos) }} votos.
+            </ion-note>
+          } @else {
+            <ion-note color="success">
+              {{ apuracao.situacao === 'ABERTA' ? 'Líder parcial' : 'Mais votado' }}:
+              {{ grupo.maisVotados[0].candidatoNome }}
+              ({{ formatarVotos(grupo.maiorVotos) }} votos)
+            </ion-note>
+          }
+
+          <ion-list>
+            @for (candidatura of grupo.candidaturas; track candidatura.candidaturaId) {
+              <ion-item>
+                <ion-label>
+                  <h2>{{ candidatura.candidatoNome }}</h2>
+                  <p>{{ candidatura.partidoSigla }} · nº {{ candidatura.numeroEleitoral }}</p>
+                  @if (grupo.maisVotadosIds.includes(candidatura.candidaturaId)) {
+                    <p>{{ grupo.empate ? 'Empatado na liderança' : 'Mais votado' }}</p>
+                  }
+                </ion-label>
+                <ion-badge slot="end">
+                  {{ formatarVotos(candidatura.totalVotos) }}
+                  {{ candidatura.totalVotos === '1' ? 'voto' : 'votos' }}
+                </ion-badge>
+              </ion-item>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+</ion-content>
