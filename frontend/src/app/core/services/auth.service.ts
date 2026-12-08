@@ -4,7 +4,14 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { LoginRequisicao, LoginResposta, Perfil, UsuarioAtual } from '../models';
+import {
+  Eleitor,
+  EleitorFormulario,
+  LoginRequisicao,
+  LoginResposta,
+  Perfil,
+  UsuarioAtual,
+} from '../models';
 
 const CHAVE_SESSAO = 'eleicao.sessao';
 
@@ -49,6 +56,11 @@ export class AuthService {
     });
 
     return this.carregarUsuario();
+  }
+
+  /** Cria publicamente uma conta de eleitor, sem permitir escolher o perfil. */
+  cadastrarEleitor(dados: EleitorFormulario) {
+    return this.http.post<Eleitor>(`${this.url}/cadastro`, dados);
   }
 
   /** Busca na API (GET /auth/me) o nome, e-mail e perfil do usuário logado. */

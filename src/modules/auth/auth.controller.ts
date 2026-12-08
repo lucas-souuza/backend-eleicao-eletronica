@@ -10,11 +10,18 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Request } from 'express';
 
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { CadastrarEleitorDto } from '../eleitor/dto/cadastrar-eleitor.dto';
+import { EleitorRespostaDto } from '../eleitor/dto/eleitor-resposta.dto';
 import {
   LoginRespostaDto,
   UsuarioAtualRespostaDto,
@@ -61,6 +68,29 @@ export class AuthController {
   )
   entrar(@Body() dto: LoginDto) {
     return this.autenticacaoService.login(dto);
+  }
+
+  @Post('cadastro')
+  @ApiOperation({
+    summary: 'Criar conta de eleitor',
+    description:
+      'Rota pública. Cria uma conta com o perfil ELEITOR e seu cadastro de eleitor. O perfil não pode ser escolhido na requisição. O ID retornado pode ser usado pelo chefe de seção em POST /inscricoes-eleitor para inscrever a pessoa em uma eleição agendada.',
+  })
+  @ApiCreatedResponse({
+    description: 'Conta e cadastro de eleitor criados.',
+    type: EleitorRespostaDto,
+  })
+  @ApiErroValidacao(
+    'CPF deve conter 11 números.',
+    'Título eleitoral deve conter 12 números.',
+  )
+  @ApiRespostaErro(
+    HttpStatus.CONFLICT,
+    'E-mail, CPF ou título eleitoral já cadastrado.',
+    'Já existe um usuário com esse e-mail, CPF ou título eleitoral.',
+  )
+  cadastrar(@Body() dto: CadastrarEleitorDto) {
+    return this.autenticacaoService.cadastrarEleitor(dto);
   }
 
   @Get('me')

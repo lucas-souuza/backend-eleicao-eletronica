@@ -111,11 +111,12 @@ docker compose down
 
 ## Endpoints
 
-Prefixo `/v1/api`. Documentação interativa em `/docs`. Todas as rotas, exceto o login, exigem `Authorization: Bearer <token>`.
+Prefixo `/v1/api`. Documentação interativa em `/docs`. As rotas de login e cadastro são públicas; as demais exigem `Authorization: Bearer <token>`.
 
 | Método e rota | Perfis | Descrição |
 |---|---|---|
 | `POST /auth/login` | público | Login. Devolve `access_token`, `perfil` e `expires_in` (segundos). |
+| `POST /auth/cadastro` | público | Cria conta e cadastro de eleitor com perfil `ELEITOR`; requer nome, e-mail, senha, CPF e título eleitoral (telefone opcional). Retorna o ID do eleitor para futura inscrição em eleição pelo chefe de seção. |
 | `GET /auth/me` | todos | `usuarioId`, `perfil`, `email` e `nome` (`null` para o chefe). |
 | `GET /eleicoes` | chefe, eleitor, candidato | Chefe: todas. Eleitor: a eleição em que está inscrito. Candidato: as eleições em que concorre. |
 | `POST /eleicoes` | chefe | Cadastra eleição (situação `AGENDADA`). |

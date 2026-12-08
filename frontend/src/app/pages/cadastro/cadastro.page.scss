@@ -1,0 +1,52 @@
+.cadastro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 0;
+}
+
+.marca {
+  text-align: center;
+
+  ion-icon {
+    font-size: 56px;
+  }
+
+  h1 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.erro {
+  margin: 0;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.entrar {
+  margin: 0;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  a {
+    display: inline-block;
+    margin-left: 4px;
+    color: var(--ion-color-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}

@@ -1,12 +1,20 @@
 // src/auth/auth.service.ts
 
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 
 import { Usuario } from '../usuario/entities/usuario.entity';
+import { Eleitor } from '../eleitor/entities/eleitor.entity';
+import { Perfil } from '../perfil/entities/perfil.entity';
+import { CadastrarEleitorDto } from '../eleitor/dto/cadastrar-eleitor.dto';
 import { LoginDto } from './dto/login.dto';
 
 @Injectable()
@@ -16,6 +24,62 @@ export class AuthService {
     private readonly usuarioRepository: Repository<Usuario>,
     private readonly jwtService: JwtService,
   ) {}
+
+  async cadastrarEleitor(dto: CadastrarEleitorDto) {
+    try {
+      return await this.usuarioRepository.manager.transaction(
+        async (manager) => {
+          const usuarioRepository = manager.getRepository(Usuario);
+          const eleitorRepository = manager.getRepository(Eleitor);
+          const perfilRepository = manager.getRepository(Perfil);
+
+          const perfilEleitor = await perfilRepository.findOneBy({
+            nome: 'ELEITOR',
+          });
+
+          if (!perfilEleitor) {
+            throw new InternalServerErrorException(
+              'Perfil ELEITOR não encontrado. Confira a migration de dados iniciais.',
+            );
+          }
+
+          const usuario = usuarioRepository.create({
+            email: dto.email.trim().toLowerCase(),
+            senha: await bcrypt.hash(dto.senha, 12),
+            perfil: perfilEleitor,
+          });
+          const usuarioSalvo = await usuarioRepository.save(usuario);
+
+          const eleitor = eleitorRepository.create({
+            usuario: usuarioSalvo,
+            nome: dto.nome.trim(),
+            cpf: dto.cpf,
+            tituloEleitor: dto.titulo,
+            telefone: dto.telefone?.trim() || null,
+          });
+          const eleitorSalvo = await eleitorRepository.save(eleitor);
+
+          return {
+            id: eleitorSalvo.id,
+            nome: eleitorSalvo.nome,
+            email: usuarioSalvo.email,
+            criadoEm: eleitorSalvo.criadoEm,
+          };
+        },
+      );
+    } catch (erro) {
+      if (
+        erro instanceof QueryFailedError &&
+        (erro.driverError as { code?: string }).code === '23505'
+      ) {
+        throw new ConflictException(
+          'Já existe um usuário com esse e-mail, CPF ou título eleitoral.',
+        );
+      }
+
+      throw erro;
+    }
+  }
 
   async login(dto: LoginDto) {
     const usuario = await this.usuarioRepository.findOne({

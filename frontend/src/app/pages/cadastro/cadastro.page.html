@@ -1,0 +1,103 @@
+<ion-content class="ion-padding">
+  <div class="cadastro">
+    <div class="marca">
+      <ion-icon name="person-circle-outline" color="primary" />
+      <h1>Criar conta de eleitor</h1>
+      <p>Depois do cadastro, o chefe de seção poderá inscrever você em uma eleição.</p>
+    </div>
+
+    <form [formGroup]="formulario" (ngSubmit)="cadastrar()">
+      <ion-input
+        formControlName="nome"
+        type="text"
+        label="Nome completo"
+        labelPlacement="floating"
+        fill="outline"
+        maxlength="150"
+        autocomplete="name"
+        errorText="Informe seu nome completo."
+      />
+
+      <ion-input
+        formControlName="email"
+        type="email"
+        label="E-mail"
+        labelPlacement="floating"
+        fill="outline"
+        maxlength="150"
+        autocomplete="email"
+        inputmode="email"
+        errorText="Informe um e-mail válido."
+      />
+
+      <ion-input
+        formControlName="senha"
+        type="password"
+        label="Senha"
+        labelPlacement="floating"
+        fill="outline"
+        minlength="8"
+        autocomplete="new-password"
+        helperText="Use pelo menos 8 caracteres."
+        errorText="A senha deve ter pelo menos 8 caracteres."
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+
+      <ion-input
+        formControlName="cpf"
+        type="text"
+        inputmode="numeric"
+        label="CPF"
+        labelPlacement="floating"
+        fill="outline"
+        maxlength="11"
+        helperText="Digite os 11 números, sem pontos ou traço."
+        errorText="O CPF deve conter 11 números."
+      />
+
+      <ion-input
+        formControlName="titulo"
+        type="text"
+        inputmode="numeric"
+        label="Título de eleitor"
+        labelPlacement="floating"
+        fill="outline"
+        maxlength="12"
+        helperText="Digite os 12 números."
+        errorText="O título deve conter 12 números."
+      />
+
+      <ion-input
+        formControlName="telefone"
+        type="tel"
+        inputmode="tel"
+        label="Telefone (opcional)"
+        labelPlacement="floating"
+        fill="outline"
+        maxlength="20"
+        autocomplete="tel"
+      />
+
+      @if (erro()) {
+        <ion-text color="danger">
+          <p class="erro">{{ erro() }}</p>
+        </ion-text>
+      }
+
+      <ion-button type="submit" expand="block" [disabled]="enviando()">
+        @if (enviando()) {
+          <ion-spinner name="crescent" />
+        } @else {
+          <ion-icon slot="start" name="person-circle-outline" />
+          Criar conta
+        }
+      </ion-button>
+    </form>
+
+    <p class="entrar">
+      Já tem uma conta?
+      <a routerLink="/login">Voltar para o login</a>
+    </p>
+  </div>
+</ion-content>
