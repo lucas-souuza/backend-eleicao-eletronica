@@ -88,13 +88,53 @@ Restrições de unicidade no banco protegem regras como e-mail, CPF, título ele
 
 5. A API ficará disponível em `http://localhost:3000/v1/api`. A documentação Swagger fica em `http://localhost:3000/docs`.
 
-> **Celular na mesma rede (app Ionic):** o `compose.yaml` publica a porta 3000 em todas as interfaces. Use o IP da máquina (ex.: `http://192.168.0.10:3000/v1/api`) e libere a porta 3000 no firewall. O Android bloqueia HTTP sem criptografia por padrão; por isso, para o APK, o ideal é usar a API publicada com HTTPS (veja **Deploy**).
+> **Celular na mesma rede (app Ionic):** o `compose.yaml` publica a porta 3000 em todas as interfaces. Use o IP local do computador e libere a porta 3000 no firewall. O Capacitor está configurado para permitir HTTP nos testes locais; para uso publicado, use a API com HTTPS (veja **Deploy**).
 
 Para encerrar a aplicação:
 
 ```bash
 docker compose down
 ```
+
+## Gerar e testar o APK Android
+
+O APK de depuração acessa a API pela rede local. O celular e o computador precisam estar no mesmo Wi-Fi, e a API precisa permanecer ligada durante o teste.
+
+1. Instale o Android Studio e, pelo **SDK Manager**, instale um Android SDK API 26 ou superior. Este projeto usa Capacitor 9, que requer Android Studio 2026.1.4 ou superior. Veja a [configuração oficial do Capacitor](https://capacitorjs.com/docs/getting-started/environment-setup).
+2. Inicie a API na raiz do projeto:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+3. Descubra o IPv4 do computador com `ipconfig` e atualize `apiUrl` em `frontend/src/environments/environment.prod.ts`, por exemplo:
+
+   ```ts
+   apiUrl: 'http://192.168.0.155:3000/v1/api',
+   ```
+
+   Use o IPv4 da interface Wi-Fi/Ethernet que está na mesma rede do celular, não `localhost` nem os endereços de adaptadores virtuais. Se o IP mudar, atualize esse valor e gere o APK novamente. Se a API não abrir no celular, permita conexões de entrada na porta 3000 pela rede privada no Firewall do Windows.
+
+4. Na primeira configuração do app, adicione o projeto nativo Android uma única vez. Depois gere e sincronize os arquivos web e abra o projeto no Android Studio:
+
+   ```powershell
+   cd frontend
+   npx cap add android
+   npm run build:android
+   npx cap open android
+   ```
+
+   `npx cap add android` já foi executado neste repositório. Em builds seguintes, não repita esse comando; rode `npm run build:android` e `npx cap open android`. Na primeira abertura, aguarde a sincronização do Gradle e instale o Android SDK solicitado pelo Android Studio, se necessário. O projeto usa Capacitor 9; consulte os [requisitos atuais do Android](https://capacitorjs.com/docs/getting-started/environment-setup).
+
+5. No Android Studio, escolha **Build > Build Bundle(s)/APK(s) > Build APK(s)**. O APK de depuração fica em:
+
+   ```text
+   frontend/android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+   Para testar sem copiar o arquivo, conecte o celular por USB com **Opções do desenvolvedor** e **Depuração USB** ativadas, selecione o aparelho no Android Studio e pressione **Run**. Para compartilhar ou instalar manualmente, use **Build APK(s)**: o botão **Run** gera um APK de teste destinado à instalação pelo Android Studio/ADB. Veja a documentação oficial de [build por linha de comando](https://developer.android.com/build/building-cmdline) e de [execução em aparelho físico](https://developer.android.com/studio/run/device). O APK debug serve para instalar e testar; para publicar na Play Store é necessário gerar uma versão assinada.
+
+6. Com o celular e o computador no mesmo Wi-Fi e a API ainda rodando, teste login, cadastro e chamadas à API. Se instalar o APK manualmente, copie-o para o celular e abra o arquivo para concluir a instalação. Em aparelhos com Android 17 (API 37), permita **Dispositivos próximos** quando o app solicitar acesso à rede local na primeira abertura.
 
 ## Variáveis de ambiente
 

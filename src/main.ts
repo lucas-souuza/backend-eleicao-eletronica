@@ -20,6 +20,7 @@ async function bootstrap() {
   // Documentação da API em http://localhost:3000/docs
   configurarSwagger(app);
 
-  await app.listen(process.env.PORT ?? 3000);
+  // Permite que o celular alcance a API pelo IPv4 do computador na rede local.
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 void bootstrap();
