@@ -42,6 +42,41 @@ export const routes: Routes = [
       import('./pages/partidos/partido-form.page').then((m) => m.PartidoFormPage),
   },
   {
+    path: 'candidatos',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/candidatos/candidatos.page').then((m) => m.CandidatosPage),
+  },
+  {
+    path: 'candidatos/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/candidatos/candidato-form.page').then((m) => m.CandidatoFormPage),
+  },
+  {
+    path: 'candidaturas',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/candidaturas/candidaturas.page').then((m) => m.CandidaturasPage),
+  },
+  {
+    path: 'candidaturas/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/candidaturas/candidatura-form.page').then((m) => m.CandidaturaFormPage),
+  },
+  {
+    path: 'eleitores',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/eleitores/eleitores.page').then((m) => m.EleitoresPage),
+  },
+  {
+    path: 'eleitores/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/eleitores/eleitor-form.page').then((m) => m.EleitorFormPage),
+  },
+  {
+    path: 'inscricoes/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () => import('./pages/inscricoes/inscricao-form.page').then((m) => m.InscricaoFormPage),
+  },
+  {
     // Pública: pode ser aberta antes ou depois do login
     path: 'integrantes',
     loadComponent: () =>

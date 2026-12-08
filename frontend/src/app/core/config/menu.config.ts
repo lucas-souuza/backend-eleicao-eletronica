@@ -26,6 +26,27 @@ export const ITENS_MENU: ItemMenu[] = [
     perfis: ['CHEFE_SECAO'],
   },
   {
+    titulo: 'Candidatos',
+    descricao: 'Cadastrar candidatos',
+    icone: 'people-outline',
+    rota: '/candidatos',
+    perfis: ['CHEFE_SECAO'],
+  },
+  {
+    titulo: 'Candidaturas',
+    descricao: 'Associar candidatos a eleições, cargos e partidos',
+    icone: 'list-outline',
+    rota: '/candidaturas',
+    perfis: ['CHEFE_SECAO'],
+  },
+  {
+    titulo: 'Eleitores',
+    descricao: 'Cadastrar eleitores e fazer inscrições',
+    icone: 'person-circle-outline',
+    rota: '/eleitores',
+    perfis: ['CHEFE_SECAO'],
+  },
+  {
     titulo: 'Integrantes do grupo',
     descricao: 'Quem desenvolveu o app',
     icone: 'people-outline',

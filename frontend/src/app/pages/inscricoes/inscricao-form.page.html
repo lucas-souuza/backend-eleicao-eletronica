@@ -1,0 +1,38 @@
+<app-cabecalho titulo="Inscrever eleitor" voltarPara="/eleitores" />
+
+<ion-content class="ion-padding">
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    (tentarNovamente)="carregarOpcoes()"
+  />
+
+  @if (inscricaoCriada()) {
+    <div class="formulario">
+      <p>Inscrição criada com sucesso. Você pode voltar à lista ou desfazer esta inscrição agora.</p>
+      <ion-button color="danger" fill="outline" expand="block" (click)="excluirInscricao()">
+        Remover inscrição
+      </ion-button>
+      <ion-button expand="block" (click)="voltar()">Voltar aos eleitores</ion-button>
+    </div>
+  } @else if (estado() === 'pronto') {
+    @if (!eleitores().length || !eleicoes().length) {
+      <p class="aviso-opcoes">Cadastre um eleitor e uma eleição agendada antes de fazer a inscrição.</p>
+    }
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+      <ion-select formControlName="eleitorId" label="Eleitor" labelPlacement="floating" fill="outline" interface="popover">
+        @for (eleitor of eleitores(); track eleitor.id) {
+          <ion-select-option [value]="eleitor.id">{{ eleitor.nome }} · {{ eleitor.email }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select formControlName="eleicaoId" label="Eleição agendada" labelPlacement="floating" fill="outline" interface="popover">
+        @for (eleicao of eleicoes(); track eleicao.id) {
+          <ion-select-option [value]="eleicao.id">{{ eleicao.dataEleicao }} · {{ eleicao.turno }}º turno</ion-select-option>
+        }
+      </ion-select>
+      <ion-button type="submit" expand="block" [disabled]="salvando() || !eleitores().length || !eleicoes().length">
+        @if (salvando()) { <ion-spinner name="crescent" /> } @else { Confirmar inscrição }
+      </ion-button>
+    </form>
+  }
+</ion-content>

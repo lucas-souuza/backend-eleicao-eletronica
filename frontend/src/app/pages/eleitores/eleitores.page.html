@@ -1,0 +1,38 @@
+<app-cabecalho titulo="Eleitores" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <ion-button expand="block" fill="outline" routerLink="/inscricoes/novo">
+    <ion-icon slot="start" name="create-outline" />
+    Inscrever eleitor em eleição
+  </ion-button>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Nenhum eleitor cadastrado. Toque em + para cadastrar."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (eleitor of eleitores(); track eleitor.id) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ eleitor.nome }}</h2>
+            <p>{{ eleitor.email }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/eleitores/novo" aria-label="Cadastrar eleitor">
+      <ion-icon name="add-outline" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

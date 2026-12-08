@@ -1,0 +1,46 @@
+<app-cabecalho titulo="Candidaturas" />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    mensagemVazio="Nenhuma candidatura encontrada. Cadastre um candidato e toque em + para associá-lo a uma eleição."
+    (tentarNovamente)="carregar()"
+  />
+
+  @if (estado() === 'pronto') {
+    <ion-list>
+      @for (candidatura of candidaturas(); track candidatura.id) {
+        <ion-item-sliding #deslizavel>
+          <ion-item>
+            <ion-label>
+              <h2>{{ candidatura.candidatoNome }} · {{ candidatura.numeroEleitoral }}</h2>
+              <p>{{ candidatura.cargoNome }} · {{ candidatura.partidoSigla }}</p>
+              <p>{{ candidatura.eleicaoDescricao }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="candidatura.situacao === 'AGENDADA' ? 'primary' : 'medium'">
+              {{ candidatura.situacao === 'AGENDADA' ? 'Agendada' : candidatura.situacao === 'ABERTA' ? 'Aberta' : 'Encerrada' }}
+            </ion-badge>
+          </ion-item>
+          @if (candidatura.situacao === 'AGENDADA') {
+            <ion-item-options side="end">
+              <ion-item-option color="danger" (click)="excluir(candidatura, deslizavel)">
+                <ion-icon slot="icon-only" name="trash-outline" />
+              </ion-item-option>
+            </ion-item-options>
+          }
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/candidaturas/novo" aria-label="Cadastrar candidatura">
+      <ion-icon name="add-outline" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

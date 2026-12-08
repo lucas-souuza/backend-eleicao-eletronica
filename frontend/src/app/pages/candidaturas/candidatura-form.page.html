@@ -1,0 +1,41 @@
+<app-cabecalho titulo="Nova candidatura" voltarPara="/candidaturas" />
+
+<ion-content class="ion-padding">
+  <app-estado-tela
+    [estado]="estado()"
+    [mensagemErro]="mensagemErro()"
+    (tentarNovamente)="carregarOpcoes()"
+  />
+
+  @if (estado() === 'pronto') {
+    @if (!candidatos().length || !eleicoes().length || !cargos().length || !partidos().length) {
+      <p class="aviso-opcoes">Cadastre ao menos um candidato, uma eleição agendada e um partido para criar uma candidatura.</p>
+    }
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+      <ion-select formControlName="candidatoId" label="Candidato" labelPlacement="floating" fill="outline" interface="popover">
+        @for (candidato of candidatos(); track candidato.id) {
+          <ion-select-option [value]="candidato.id">{{ candidato.nome }} · {{ candidato.email }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select formControlName="eleicaoId" label="Eleição agendada" labelPlacement="floating" fill="outline" interface="popover">
+        @for (eleicao of eleicoes(); track eleicao.id) {
+          <ion-select-option [value]="eleicao.id">{{ eleicao.dataEleicao }} · {{ eleicao.turno }}º turno</ion-select-option>
+        }
+      </ion-select>
+      <ion-select formControlName="cargoId" label="Cargo" labelPlacement="floating" fill="outline" interface="popover">
+        @for (cargo of cargos(); track cargo.id) {
+          <ion-select-option [value]="cargo.id">{{ cargo.nome }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select formControlName="partidoId" label="Partido" labelPlacement="floating" fill="outline" interface="popover">
+        @for (partido of partidos(); track partido.id) {
+          <ion-select-option [value]="partido.id">{{ partido.sigla }} · {{ partido.nome }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-input formControlName="numeroEleitoral" type="text" inputmode="numeric" label="Número eleitoral" labelPlacement="floating" fill="outline" maxlength="10" helperText="De 1 a 10 dígitos. Deve ser único para o cargo nesta eleição." errorText="Informe de 1 a 10 dígitos." />
+      <ion-button type="submit" expand="block" [disabled]="salvando() || !candidatos().length || !eleicoes().length || !cargos().length || !partidos().length">
+        @if (salvando()) { <ion-spinner name="crescent" /> } @else { Cadastrar candidatura }
+      </ion-button>
+    </form>
+  }
+</ion-content>
