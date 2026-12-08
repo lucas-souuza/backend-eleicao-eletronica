@@ -1,0 +1,63 @@
+<app-cabecalho titulo="Nova eleição" voltarPara="/inicio" />
+
+<ion-content class="ion-padding">
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <p class="ajuda">A eleição será criada com a situação AGENDADA.</p>
+
+    <ion-input
+      formControlName="dataEleicao"
+      type="date"
+      label="Data da eleição"
+      labelPlacement="floating"
+      fill="outline"
+      errorText="Informe a data da eleição."
+    />
+
+    <ion-select
+      formControlName="turno"
+      label="Turno"
+      labelPlacement="floating"
+      fill="outline"
+      interface="popover"
+    >
+      <ion-select-option [value]="1">1º turno</ion-select-option>
+      <ion-select-option [value]="2">2º turno</ion-select-option>
+    </ion-select>
+
+    <ion-input
+      formControlName="horarioAbertura"
+      type="time"
+      label="Horário de abertura"
+      labelPlacement="floating"
+      fill="outline"
+      errorText="Informe o horário de abertura."
+    />
+
+    <ion-input
+      formControlName="horarioEncerramento"
+      type="time"
+      label="Horário de encerramento"
+      labelPlacement="floating"
+      fill="outline"
+      errorText="Informe o horário de encerramento."
+    />
+
+    @if (
+      formulario.hasError('horarioInvalido') &&
+      formulario.controls.horarioAbertura.touched &&
+      formulario.controls.horarioEncerramento.touched
+    ) {
+      <ion-text color="danger">
+        <p class="erro">O horário de encerramento deve ser depois da abertura.</p>
+      </ion-text>
+    }
+
+    <ion-button type="submit" expand="block" [disabled]="salvando()">
+      @if (salvando()) {
+        <ion-spinner name="crescent" />
+      } @else {
+        Cadastrar eleição
+      }
+    </ion-button>
+  </form>
+</ion-content>

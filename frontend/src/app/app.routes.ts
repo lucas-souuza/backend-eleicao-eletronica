@@ -31,6 +31,12 @@ export const routes: Routes = [
   },
   // ---- Chefe da Seção ----
   {
+    path: 'eleicoes/novo',
+    canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
+    loadComponent: () =>
+      import('./pages/eleicoes/eleicao-form.page').then((m) => m.EleicaoFormPage),
+  },
+  {
     path: 'partidos',
     canActivate: [authGuard, perfilGuard('CHEFE_SECAO')],
     loadComponent: () => import('./pages/partidos/partidos.page').then((m) => m.PartidosPage),

@@ -19,6 +19,13 @@ export interface ItemMenu {
  */
 export const ITENS_MENU: ItemMenu[] = [
   {
+    titulo: 'Eleições',
+    descricao: 'Cadastrar uma nova eleição',
+    icone: 'calendar-outline',
+    rota: '/eleicoes/novo',
+    perfis: ['CHEFE_SECAO'],
+  },
+  {
     titulo: 'Partidos',
     descricao: 'Cadastrar, alterar e excluir partidos',
     icone: 'flag-outline',
